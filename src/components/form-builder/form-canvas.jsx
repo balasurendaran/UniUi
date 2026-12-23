@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { getFieldType } from "./field-types";
+import React, { useState, useEffect, useRef } from "react";
+import { FIELD_TYPES, PALETTE_GROUPS, getFieldType } from "./field-types";
 
 /* ──────────────────────────────────────────
    Simulated field renderers (live preview)
@@ -191,7 +191,27 @@ const RowContainer = ({
   onDragStart, onDropOnRow, onDropOnField,
 }) => {
   const [rowDragOver, setRowDragOver] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const pickerRef = useRef(null);
   const isRowSelected = selected?.rowId === row._id;
+
+  useEffect(() => {
+    if (!pickerOpen) return;
+    const handleOutsideClick = (e) => {
+      if (pickerRef.current && !pickerRef.current.contains(e.target)) {
+        setPickerOpen(false);
+      }
+    };
+    const handleEscape = (e) => {
+      if (e.key === "Escape") setPickerOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [pickerOpen]);
 
   return (
     <div
@@ -212,14 +232,58 @@ const RowContainer = ({
           <span className="fb-row-count">{row.fields.length} field{row.fields.length !== 1 ? "s" : ""}</span>
         </span>
         <div className="fb-row-actions">
-          <button className="fb-btn fb-btn--add-field" title="Add field to this row"
-            onClick={() => onAddFieldToRow(null, row._id)}>
-            ⊕ Add Field to Row
-          </button>
-          <button className="fb-icon-btn" title="Move Up"    onClick={() => onMoveRow(row._id, -1)} disabled={rowIndex === 0}>↑</button>
-          <button className="fb-icon-btn" title="Move Down"  onClick={() => onMoveRow(row._id,  1)} disabled={rowIndex === totalRows - 1}>↓</button>
-          <button className="fb-icon-btn" title="Duplicate Row" onClick={() => onDuplicateRow(row._id)}>⧉</button>
-          <button className="fb-icon-btn fb-icon-btn--danger" title="Delete Row" onClick={() => onDeleteRow(row._id)}>🗑</button>
+          <div className="fb-add-field-wrap" ref={pickerRef}>
+            <button
+              type="button"
+              className="fb-btn fb-btn--add-field"
+              title="Add field to this row"
+              aria-haspopup="menu"
+              aria-expanded={pickerOpen}
+              onClick={(e) => {
+                e.stopPropagation();
+                setPickerOpen((open) => !open);
+              }}
+            >
+              ⊕ Add Field to Row
+            </button>
+            {pickerOpen && (
+              <div
+                className="fb-field-picker"
+                role="menu"
+                aria-label="Choose a field type to add to this row"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {PALETTE_GROUPS.map((group) => (
+                  <div key={group} className="fb-field-picker__group">
+                    <div className="fb-field-picker__group-label">{group}</div>
+                    <div className="fb-field-picker__grid">
+                      {FIELD_TYPES.filter((f) => f.group === group).map((fieldType) => (
+                        <button
+                          key={fieldType.type}
+                          type="button"
+                          role="menuitem"
+                          className="fb-field-picker__item"
+                          onClick={() => {
+                            onAddFieldToRow(fieldType, row._id);
+                            setPickerOpen(false);
+                          }}
+                        >
+                          <span className="fb-field-picker__icon" style={{ background: fieldType.bg }}>
+                            {fieldType.icon}
+                          </span>
+                          <span className="fb-field-picker__label">{fieldType.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          <button type="button" className="fb-icon-btn" title="Move Up"    onClick={() => onMoveRow(row._id, -1)} disabled={rowIndex === 0}>↑</button>
+          <button type="button" className="fb-icon-btn" title="Move Down"  onClick={() => onMoveRow(row._id,  1)} disabled={rowIndex === totalRows - 1}>↓</button>
+          <button type="button" className="fb-icon-btn" title="Duplicate Row" onClick={() => onDuplicateRow(row._id)}>⧉</button>
+          <button type="button" className="fb-icon-btn fb-icon-btn--danger" title="Delete Row" onClick={() => onDeleteRow(row._id)}>🗑</button>
         </div>
       </div>
 

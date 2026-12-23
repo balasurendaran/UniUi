@@ -118,6 +118,7 @@ const FormBuilder = ({ onExport }) => {
      Row-level operations
   ════════════════════════════════════════ */
   const addFieldAsNewRow = useCallback((typeDef) => {
+    if (!typeDef?.type) return;
     const fieldId = uid("fld");
     const rowId = uid("row");
     setRows((prev) => [...prev, { _id: rowId, fields: [makeField(typeDef, fieldId)] }]);
@@ -125,16 +126,17 @@ const FormBuilder = ({ onExport }) => {
   }, []);
 
   const addFieldToRow = useCallback((typeDef, rowId) => {
+    if (!typeDef?.type || !rowId) return;
+    const fieldId = uid("fld");
     setRows((prev) => {
       const idx = prev.findIndex((r) => r._id === rowId);
       if (idx === -1) return prev;
-      const fieldId = uid("fld");
       const newFields = [...prev[idx].fields, makeField(typeDef, fieldId)];
       const updated = [...prev];
       updated[idx] = { ...prev[idx], fields: redistributeSpans(newFields) };
-      setSelected({ rowId, fieldId });
       return updated;
     });
+    setSelected({ rowId, fieldId });
   }, []);
 
   const duplicateRow = useCallback((rowId) => {
@@ -541,6 +543,9 @@ const FormBuilder = ({ onExport }) => {
    Field factory
 ───────────────────────────────────────────── */
 function makeField(typeDef, id) {
+  if (!typeDef?.type) {
+    throw new TypeError("makeField requires a field type definition with a `type` property");
+  }
   return {
     _id: id,
     type: typeDef.type,

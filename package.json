@@ -9,7 +9,9 @@
     ".": {
       "import": "./dist/uni-ui-form-builder.js",
       "require": "./dist/uni-ui-form-builder.umd.cjs"
-    }
+    },
+    "./style.css": "./dist/uni-ui-form-builder.css",
+    "./dist/uni-ui-form-builder.css": "./dist/uni-ui-form-builder.css"
   },
   "files": [
     "dist/uni-ui-form-builder.js",
