@@ -1,0 +1,17 @@
+.uni-preview-values {
+  margin-top: 32px;
+}
+
+.uni-preview-values__pre {
+  background: var(--fb-code-bg, #0d0e1a);
+  color: var(--fb-code-text, #a5d6ff);
+  border: 1px solid var(--fb-border, #252840);
+  padding: 16px;
+  border-radius: var(--fb-radius-md, 8px);
+  font-size: 14px;
+  overflow-x: auto;
+  font-family: var(--fb-font-mono, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);
+  white-space: pre-wrap;
+  word-break: break-all;
+  margin: 0;
+}
