@@ -1,0 +1,127 @@
+/* =========================================================
+   Shared styles for Untitled UI-inspired UniUi controls
+   Override --uni-* custom properties on :root or a wrapper
+   to customize appearance without !important.
+   ========================================================= */
+:root {
+  --uni-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --uni-label-color: #344054;
+  --uni-text-color: #101828;
+  --uni-hint-color: #475467;
+  --uni-error-color: #d92d20;
+  --uni-required-color: #d92d20;
+  --uni-border-color: #d0d5dd;
+  --uni-surface-subtle: #f9fafb;
+  --uni-radius: 8px;
+  --uni-tag-bg: #f4f3ff;
+  --uni-tag-color: #5925dc;
+  --uni-tag-border: #d9d6fe;
+  --uni-tag-close: #7a5af8;
+}
+
+.uni-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--uni-font-sans);
+  width: 100%;
+}
+
+.uni-field__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.uni-field__label {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--uni-label-color);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.uni-field__required {
+  color: var(--uni-required-color);
+  font-weight: 600;
+}
+
+.uni-field__control {
+  width: 100%;
+}
+
+.uni-field__hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--uni-hint-color);
+}
+
+.uni-field__error {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--uni-error-color);
+}
+
+/* Slider */
+.uni-slider__value {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--uni-hint-color);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tag / Multi-select chip */
+.uni-tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-end: 4px;
+  margin-block: 2px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--uni-tag-bg);
+  color: var(--uni-tag-color);
+  border: 1px solid var(--uni-tag-border);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.uni-tag-chip .ant-tag-close-icon {
+  color: var(--uni-tag-close);
+  margin-inline-start: 2px;
+}
+
+.uni-tag-chip .ant-tag-close-icon:hover {
+  color: var(--uni-tag-color);
+}
+
+/* Rating */
+.uni-rating__row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.uni-rating__value {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--uni-hint-color);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Color picker */
+.uni-color-picker__wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.uni-color-picker__wrap--error .ant-color-picker-trigger {
+  border-color: var(--uni-error-color);
+}

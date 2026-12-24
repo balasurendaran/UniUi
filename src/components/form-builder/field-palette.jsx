@@ -1,18 +1,29 @@
 import React from "react";
-import { FIELD_TYPES, PALETTE_GROUPS } from "./field-types";
+import { FIELD_TYPES, PALETTE_GROUPS, getPaletteGroups } from "./field-types";
 
 /**
  * Left sidebar field palette.
  * - Click any tile → adds a new row with that field
  * - When a row is selected, shows an "Add to selected row" hint
  */
-const FieldPalette = ({ onAddField, onAddFieldToRow, selectedRowId }) => {
+const FieldPalette = ({
+  fieldTypes = FIELD_TYPES,
+  paletteGroups,
+  onAddField,
+  onAddFieldToRow,
+  selectedRowId,
+  readOnly = false,
+}) => {
+  const groups = paletteGroups || getPaletteGroups(fieldTypes) || PALETTE_GROUPS;
+
   return (
     <aside className="fb-palette">
       <div className="fb-palette__header">
         <p className="fb-palette__title">Field Types</p>
-        {selectedRowId ? (
-          <p className="fb-palette__subtitle" style={{ color: "#a78bfa" }}>
+        {readOnly ? (
+          <p className="fb-palette__subtitle">Read-only mode</p>
+        ) : selectedRowId ? (
+          <p className="fb-palette__subtitle fb-palette__subtitle--active">
             Click → new row &nbsp;|&nbsp; ⊕ adds to current row
           </p>
         ) : (
@@ -21,31 +32,41 @@ const FieldPalette = ({ onAddField, onAddFieldToRow, selectedRowId }) => {
       </div>
 
       <div className="fb-palette__scroll">
-        {PALETTE_GROUPS.map((group) => {
-          const fields = FIELD_TYPES.filter((f) => f.group === group);
+        {groups.map((group) => {
+          const fields = fieldTypes.filter((f) => (f.group || "Custom") === group);
+          if (fields.length === 0) return null;
           return (
             <div key={group}>
               <p className="fb-palette__group-label">{group}</p>
               {fields.map((field) => (
                 <div key={field.type} className="fb-palette__item-wrap">
                   {/* Main tile — always adds a NEW row */}
-                  <div
-                    className="fb-palette__item"
-                    onClick={() => onAddField(field)}
-                    title={`Add ${field.label} as new row`}
+                  <button
+                    type="button"
+                    className={`fb-palette__item${readOnly ? " fb-palette__item--disabled" : ""}`}
+                    onClick={() => !readOnly && onAddField(field)}
+                    disabled={readOnly}
+                    title={readOnly ? "Read-only mode" : `Add ${field.label} as new row`}
                   >
-                    <div className="fb-palette__icon" style={{ background: field.bg }}>
+                    <span
+                      className="fb-palette__icon"
+                      style={field.bg ? { background: field.bg } : undefined}
+                    >
                       {field.icon}
-                    </div>
+                    </span>
                     <span className="fb-palette__label">{field.label}</span>
-                  </div>
+                  </button>
 
                   {/* ⊕ button — adds to the currently selected row */}
-                  {selectedRowId && onAddFieldToRow && (
+                  {!readOnly && selectedRowId && onAddFieldToRow && (
                     <button
+                      type="button"
                       className="fb-palette__add-to-row"
                       title={`Add ${field.label} to selected row`}
-                      onClick={(e) => { e.stopPropagation(); onAddFieldToRow(field); }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onAddFieldToRow(field);
+                      }}
                     >
                       ⊕
                     </button>

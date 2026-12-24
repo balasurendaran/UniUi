@@ -1,0 +1,21 @@
+/* Runtime <FormFields /> helper styles */
+.field-group-col__description {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--fb-paper-muted, #6b7280);
+}
+
+.field-group-col__actions {
+  margin-bottom: 16px;
+}
+
+.field-group-col__state--touched {
+  color: #2563eb;
+  font-size: 11px;
+}
+
+.field-group-col__state--dirty {
+  color: #d97706;
+  font-size: 11px;
+}

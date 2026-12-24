@@ -15,6 +15,12 @@ export { default as UniUiOTP } from "components/otp";
 export { default as UniUiCardWithOptions } from "components/card-with-options";
 export { default as UniUiCheckBox } from "components/checkbox";
 export { default as UniUiActionButtons } from "components/action-buttons";
+export { default as UniUiSelect } from "components/select";
+export { default as UniUiSlider } from "components/slider";
+export { default as UniUiTagInput } from "components/tag-input";
+export { default as UniUiRating } from "components/rating";
+export { default as UniUiTextArea } from "components/text-area";
+export { default as UniUiColorPicker } from "components/color-picker";
 export { default as JSONViewer } from "components/json-viewer";
 
 // Optionally, export your config if you want users to customize
