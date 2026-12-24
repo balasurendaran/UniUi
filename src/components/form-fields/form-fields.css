@@ -1,4 +1,31 @@
 /* Runtime <FormFields /> helper styles */
+.field-group-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.field-group-col {
+  flex: 1;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-group-col > label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fb-paper-text, #374151);
+}
+
+.field-group-col > .ant-switch,
+.field-group-col > .ant-checkbox-wrapper {
+  align-self: flex-start;
+}
+
 .field-group-col__description {
   margin: 4px 0 0;
   font-size: 12px;

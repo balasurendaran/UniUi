@@ -849,11 +849,11 @@ const FormBuilder = forwardRef(
                         <div className="fb-preview-hints">
                           <p className="fb-preview-hints__title">How Preview works</p>
                           <ul className="fb-preview-hints__list">
-                            <li><span>✏️</span> Fill in the fields on the left</li>
-                            <li><span>⚠️</span> Errors appear as you type (required, min/max length, pattern)</li>
-                            <li><span>✅</span> Hit Submit — see the submitted JSON values here</li>
-                            <li><span>↺</span> Reset to test again with different values</li>
-                            <li><span>🎨</span> Switch to <strong>Designer</strong> to edit fields, then return to re-test</li>
+                            <li><span>✏️</span><span>Fill in the fields on the left</span></li>
+                            <li><span>⚠️</span><span>Errors appear as you type (required, min/max length, pattern)</span></li>
+                            <li><span>✅</span><span>Hit Submit — see the submitted JSON values here</span></li>
+                            <li><span>↺</span><span>Reset to test again with different values</span></li>
+                            <li><span>🎨</span><span>Switch to <strong>Designer</strong> to edit fields, then return to re-test</span></li>
                           </ul>
                           <div className="fb-preview-hints__tip">
                             <strong>Plug-and-play:</strong> copy the formConfig from the JSON tab and pass it to{" "}
