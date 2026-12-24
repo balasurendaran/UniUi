@@ -189,6 +189,26 @@ const redistributeSpans = (fields) => {
   }));
 };
 
+const buildPreviewKey = (rows) =>
+  JSON.stringify(
+    rows.map((r) => [
+      r._id,
+      r.fields.map((f) => [
+        f._id,
+        f.name,
+        f.type,
+        f.defaultValue,
+        f.options,
+        f.required,
+        f.readOnly,
+        f.to,
+        f.of,
+        f.validation,
+      ]),
+    ]),
+    (_k, v) => (v instanceof RegExp ? v.toString() : v)
+  );
+
 /* ─────────────────────────────────────────────
    Field factory
 ───────────────────────────────────────────── */
@@ -795,8 +815,9 @@ const FormBuilder = forwardRef(
                       </div>
                       <div className="fb-preview-tab__paper">
                         <FormFields
-                          key={JSON.stringify(rows.map((r) => [r._id, r.fields.map((f) => f._id)]))}
+                          key={buildPreviewKey(rows)}
                           formConfig={formConfig}
+                          fieldTypes={resolvedFieldTypes}
                           onSubmit={handlePreviewSubmit}
                         />
                       </div>
