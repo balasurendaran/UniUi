@@ -91,6 +91,115 @@ const SimArray = ({ field }) => (
     <span className="fb-sim-select__chevron">＋</span>
   </div>
 );
+const SimMultiSelect = ({ options, placeholder }) => {
+  const chips = (options || [{ label: "Option 1" }, { label: "Option 2" }]).slice(0, 2);
+  return (
+    <div className="fb-sim-input fb-sim-select">
+      <span className="fb-sim-tags">
+        {chips.length > 0 ? (
+          chips.map((o, i) => (
+            <span key={i} className="fb-sim-tag">{o.label}</span>
+          ))
+        ) : (
+          <span>{placeholder || "Select multiple options"}</span>
+        )}
+      </span>
+      <span className="fb-sim-select__chevron">▼</span>
+    </div>
+  );
+};
+const SimTags = ({ placeholder }) => (
+  <div className="fb-sim-input fb-sim-select">
+    <span className="fb-sim-tags">
+      <span className="fb-sim-tag">tag-1 ×</span>
+      <span className="fb-sim-tag">tag-2 ×</span>
+      <span className="fb-sim-tags__placeholder">{placeholder || "Add tags…"}</span>
+    </span>
+  </div>
+);
+const SimDateTime = ({ placeholder }) => (
+  <div className="fb-sim-input fb-sim-select">
+    <span>{placeholder || "dd/mm/yyyy hh:mm"}</span>
+    <span className="fb-sim-icon">🗓️</span>
+  </div>
+);
+const SimDateRange = () => (
+  <div className="fb-sim-input fb-sim-select">
+    <span>Start date → End date</span>
+    <span className="fb-sim-icon">📆</span>
+  </div>
+);
+const SimSlider = ({ field }) => (
+  <div className="fb-sim-slider">
+    <div className="fb-sim-slider__track">
+      <div className="fb-sim-slider__fill" />
+      <div className="fb-sim-slider__thumb" />
+    </div>
+    <span className="fb-sim-slider__value">{field.defaultValue ?? 50}</span>
+  </div>
+);
+const SimRating = ({ field }) => {
+  const total = Math.min(Math.max(Number(field.count) || 5, 1), 10);
+  return (
+    <div className="fb-sim-rating">
+      {Array.from({ length: total }).map((_, i) => (
+        <span key={i} className={i < 3 ? "fb-sim-rating__star--active" : "fb-sim-rating__star"}>
+          ★
+        </span>
+      ))}
+    </div>
+  );
+};
+const SimColorPicker = ({ field }) => {
+  const color = typeof field.defaultValue === "string" && field.defaultValue ? field.defaultValue : "#7c3aed";
+  return (
+    <div className="fb-sim-color">
+      <span className="fb-sim-color__swatch" style={{ background: color }} />
+      <span className="fb-sim-color__value">{color}</span>
+    </div>
+  );
+};
+const SimSearch = ({ placeholder }) => (
+  <div className="fb-sim-input fb-sim-select">
+    <span>🔍 {placeholder || "Search…"}</span>
+  </div>
+);
+const SimCurrency = ({ field }) => (
+  <div className="fb-sim-input fb-sim-addon">
+    <span className="fb-sim-addon__badge">{field.currency || "$"}</span>
+    <span>{field.placeholder || "0.00"}</span>
+  </div>
+);
+const SimIp = ({ field }) => (
+  <div className="fb-sim-input fb-sim-addon fb-sim-mono">
+    <span className="fb-sim-addon__badge">
+      {field.version === "v6" ? "IPv6" : field.version === "both" ? "IP" : "IPv4"}
+    </span>
+    <span>{field.placeholder || "192.168.1.1"}</span>
+  </div>
+);
+const SimCard = ({ placeholder }) => (
+  <div className="fb-sim-input fb-sim-select fb-sim-mono">
+    <span className="fb-sim-addon">
+      <span>💳</span>
+      <span>{placeholder || "1234 5678 9012 3456"}</span>
+    </span>
+    <span className="fb-sim-tag">VISA</span>
+  </div>
+);
+const SimRadioCards = ({ options }) => (
+  <div className="fb-sim-radio-cards">
+    {(options || [{ label: "Basic", description: "For personal use" }, { label: "Pro", description: "For teams" }]).slice(0, 2).map((o, i) => (
+      <div key={i} className={`fb-sim-radio-card${i === 0 ? " fb-sim-radio-card--active" : ""}`}>
+        <div className={`fb-sim-radio-dot${i === 0 ? " fb-sim-radio-dot--checked" : ""}`} />
+        <div>
+          <div className="fb-sim-radio-card__title">{o.label}</div>
+          {o.description && <div className="fb-sim-radio-card__desc">{o.description}</div>}
+        </div>
+      </div>
+    ))}
+  </div>
+);
 
 const SimField = ({ field, typeDef }) => {
   if (typeof typeDef?.renderPreview === "function") {
@@ -102,15 +211,33 @@ const SimField = ({ field, typeDef }) => {
     case "number":
     case "slug":
       return <SimInput placeholder={field.placeholder} />;
+    case "url":
+      return <SimInput placeholder={field.placeholder || "https://example.com"} />;
+    case "search":
+      return <SimSearch placeholder={field.placeholder} />;
+    case "currency":
+      return <SimCurrency field={field} />;
+    case "ipAddress":
+      return <SimIp field={field} />;
+    case "cardInput":
+      return <SimCard placeholder={field.placeholder} />;
     case "password":
       return <SimInput placeholder={field.placeholder} type="password" />;
     case "textArea":
       return <SimTextarea placeholder={field.placeholder} rows={field.rows} />;
+    case "select":
     case "dropdown":
       return <SimSelect options={field.options} placeholder={field.placeholder} />;
+    case "multiSelect":
+      return <SimMultiSelect options={field.options} placeholder={field.placeholder} />;
+    case "tagInput":
+      return <SimTags placeholder={field.placeholder} />;
     case "radio":
       return <SimRadio options={field.options} />;
+    case "radioCards":
+      return <SimRadioCards options={field.options} />;
     case "checkbox":
+    case "checkboxGroup":
       return <SimCheckbox options={field.options} label={field.label} />;
     case "switch":
       return <SimSwitch label={field.label} />;
@@ -122,6 +249,16 @@ const SimField = ({ field, typeDef }) => {
       return <SimDate placeholder={field.placeholder} />;
     case "timePicker":
       return <SimTime placeholder={field.placeholder} />;
+    case "dateTimePicker":
+      return <SimDateTime placeholder={field.placeholder} />;
+    case "dateRange":
+      return <SimDateRange />;
+    case "slider":
+      return <SimSlider field={field} />;
+    case "rating":
+      return <SimRating field={field} />;
+    case "colorPicker":
+      return <SimColorPicker field={field} />;
     case "fileUpload":
       return <SimFile />;
     case "reference":
