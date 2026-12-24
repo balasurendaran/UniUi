@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { FIELD_TYPES, PALETTE_GROUPS, getFieldType } from "./field-types";
+import { FIELD_TYPES, FIELD_NAME_REGEX, getFieldType, getPaletteGroups } from "./field-types";
 
 /* ──────────────────────────────────────────
    Simulated field renderers (live preview)
@@ -14,17 +14,17 @@ const SimTextarea = ({ placeholder, rows }) => (
     {placeholder || "Type here…"}
   </div>
 );
-const SimSelect = ({ options }) => (
+const SimSelect = ({ options, placeholder }) => (
   <div className="fb-sim-input fb-sim-select">
-    <span>{options?.[0]?.label || "Select an option"}</span>
-    <span style={{ fontSize: 10, opacity: 0.6 }}>▼</span>
+    <span>{options?.[0]?.label || placeholder || "Select an option"}</span>
+    <span className="fb-sim-select__chevron">▼</span>
   </div>
 );
 const SimRadio = ({ options }) => (
   <div className="fb-sim-radio">
     {(options || [{ label: "Option 1" }, { label: "Option 2" }]).map((o, i) => (
       <div key={i} className="fb-sim-radio-item">
-        <div className="fb-sim-radio-dot" style={i === 0 ? { borderColor: "#7c3aed", background: "#ede9fe" } : {}} />
+        <div className={`fb-sim-radio-dot${i === 0 ? " fb-sim-radio-dot--checked" : ""}`} />
         {o.label}
       </div>
     ))}
@@ -46,18 +46,18 @@ const SimCheckbox = ({ options, label }) => {
 const SimSwitch = ({ label }) => (
   <div className="fb-sim-switch-wrap">
     <div className="fb-sim-switch"><div className="fb-sim-switch-thumb" /></div>
-    <span style={{ fontSize: 13, color: "#374151" }}>{label}</span>
+    <span className="fb-sim-switch__label">{label}</span>
   </div>
 );
 const SimOTP = () => (
   <div className="fb-sim-otp">
-    {[0,1,2,3,4,5].map((i) => <div key={i} className="fb-sim-otp-cell" />)}
+    {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="fb-sim-otp-cell" />)}
   </div>
 );
 const SimPhone = ({ placeholder }) => (
   <div className="fb-sim-input fb-sim-select">
-    <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
-      <span style={{ fontSize: 11, background: "#f3f4f6", padding: "2px 6px", borderRadius: 4, color: "#374151" }}>🇮🇳 +91</span>
+    <span className="fb-sim-phone">
+      <span className="fb-sim-phone__badge">🇮🇳 +91</span>
       <span>{placeholder || "Enter phone number"}</span>
     </span>
   </div>
@@ -65,29 +65,71 @@ const SimPhone = ({ placeholder }) => (
 const SimDate = ({ placeholder }) => (
   <div className="fb-sim-input fb-sim-select">
     <span>{placeholder || "dd/mm/yyyy"}</span>
-    <span style={{ fontSize: 14, opacity: 0.5 }}>📅</span>
+    <span className="fb-sim-icon">📅</span>
+  </div>
+);
+const SimTime = ({ placeholder }) => (
+  <div className="fb-sim-input fb-sim-select">
+    <span>{placeholder || "hh:mm"}</span>
+    <span className="fb-sim-icon">🕐</span>
   </div>
 );
 const SimFile = () => (
-  <div style={{ border: "1.5px dashed #d1d5db", borderRadius: 8, padding: "14px 16px", textAlign: "center", color: "#9ca3af", fontSize: 13, background: "#f9fafb" }}>
+  <div className="fb-sim-file">
     📎 Click or drag a file to upload
   </div>
 );
-const SimField = ({ field }) => {
+const SimReference = ({ field }) => (
+  <div className="fb-sim-input fb-sim-select">
+    <span>{field.to ? `Reference → ${field.to}` : field.placeholder || "Select linked item"}</span>
+    <span className="fb-sim-select__chevron">▼</span>
+  </div>
+);
+const SimArray = ({ field }) => (
+  <div className="fb-sim-input fb-sim-select">
+    <span>{field.of ? `List of ${field.of}` : field.placeholder || "Add items…"}</span>
+    <span className="fb-sim-select__chevron">＋</span>
+  </div>
+);
+
+const SimField = ({ field, typeDef }) => {
+  if (typeof typeDef?.renderPreview === "function") {
+    return typeDef.renderPreview(field);
+  }
   switch (field.type) {
-    case "text": case "email": case "number": return <SimInput placeholder={field.placeholder} />;
-    case "password": return <SimInput placeholder={field.placeholder} type="password" />;
-    case "textArea": return <SimTextarea placeholder={field.placeholder} rows={field.rows} />;
-    case "dropdown": return <SimSelect options={field.options} />;
-    case "radio": return <SimRadio options={field.options} />;
-    case "checkbox": return <SimCheckbox options={field.options} label={field.label} />;
-    case "switch": return <SimSwitch label={field.label} />;
-    case "otP": return <SimOTP />;
-    case "phoneInput": return <SimPhone placeholder={field.placeholder} />;
-    case "datePicker": return <SimDate placeholder={field.placeholder} />;
-    case "timePicker": return <div className="fb-sim-input fb-sim-select"><span>{field.placeholder || "hh:mm"}</span><span style={{ fontSize: 14, opacity: 0.5 }}>🕐</span></div>;
-    case "fileUpload": return <SimFile />;
-    default: return <SimInput placeholder={field.placeholder} />;
+    case "text":
+    case "email":
+    case "number":
+    case "slug":
+      return <SimInput placeholder={field.placeholder} />;
+    case "password":
+      return <SimInput placeholder={field.placeholder} type="password" />;
+    case "textArea":
+      return <SimTextarea placeholder={field.placeholder} rows={field.rows} />;
+    case "dropdown":
+      return <SimSelect options={field.options} placeholder={field.placeholder} />;
+    case "radio":
+      return <SimRadio options={field.options} />;
+    case "checkbox":
+      return <SimCheckbox options={field.options} label={field.label} />;
+    case "switch":
+      return <SimSwitch label={field.label} />;
+    case "otP":
+      return <SimOTP />;
+    case "phoneInput":
+      return <SimPhone placeholder={field.placeholder} />;
+    case "datePicker":
+      return <SimDate placeholder={field.placeholder} />;
+    case "timePicker":
+      return <SimTime placeholder={field.placeholder} />;
+    case "fileUpload":
+      return <SimFile />;
+    case "reference":
+      return <SimReference field={field} />;
+    case "array":
+      return <SimArray field={field} />;
+    default:
+      return <SimInput placeholder={field.placeholder} />;
   }
 };
 
@@ -95,11 +137,22 @@ const SimField = ({ field }) => {
    FieldCard — single field with drag support
 ──────────────────────────────────────────── */
 const FieldCard = ({
-  field, rowId, isSelected, isFirstInRow, isLastInRow,
-  onSelect, onDelete, onDuplicate, onMoveLeft, onMoveRight,
-  onDragStart, onDropOnField,
+  field,
+  rowId,
+  typeDef,
+  isSelected,
+  isFirstInRow,
+  isLastInRow,
+  readOnly,
+  hasNameIssue,
+  onSelect,
+  onDelete,
+  onDuplicate,
+  onMoveLeft,
+  onMoveRight,
+  onDragStart,
+  onDropOnField,
 }) => {
-  const typeDef = getFieldType(field.type);
   const showLabel = !["switch"].includes(field.type);
   const [dragOver, setDragOver] = useState(false);
 
@@ -108,14 +161,23 @@ const FieldCard = ({
       className={[
         "fb-preview-field",
         isSelected ? "fb-preview-field--selected" : "",
-        dragOver    ? "fb-preview-field--dragover" : "",
-      ].join(" ")}
-      style={{ flex: field.span || 24, minWidth: 0, margin: 0 }}
+        dragOver ? "fb-preview-field--dragover" : "",
+        field.className || "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      data-field-type={field.type}
+      data-field-name={field.name}
+      style={{ flex: field.span || 24 }}
       onClick={() => onSelect()}
 
       /* Drag source */
-      draggable
+      draggable={!readOnly}
       onDragStart={(e) => {
+        if (readOnly) {
+          e.preventDefault();
+          return;
+        }
         e.stopPropagation();
         e.dataTransfer.effectAllowed = "move";
         onDragStart(rowId, field._id);
@@ -123,40 +185,68 @@ const FieldCard = ({
       onDragEnd={() => setDragOver(false)}
 
       /* Drop target — insert before this field */
-      onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); setDragOver(true); }}
+      onDragOver={(e) => {
+        if (readOnly) return;
+        e.preventDefault();
+        e.stopPropagation();
+        setDragOver(true);
+      }}
       onDragLeave={() => setDragOver(false)}
-      onDrop={(e) => { e.preventDefault(); e.stopPropagation(); setDragOver(false); onDropOnField(rowId, field._id); }}
+      onDrop={(e) => {
+        if (readOnly) return;
+        e.preventDefault();
+        e.stopPropagation();
+        setDragOver(false);
+        onDropOnField(rowId, field._id);
+      }}
     >
       {/* Type chip */}
       {isSelected && (
-        <div className="fb-field-chip" style={{ background: typeDef?.color || "#7c3aed" }}>
+        <div
+          className="fb-field-chip"
+          style={typeDef?.color ? { background: typeDef.color } : undefined}
+        >
           {typeDef?.icon} {typeDef?.label || field.type}
         </div>
       )}
 
       {/* Drag handle */}
-      <div className="fb-drag-handle" title="Drag to reorder">⠿</div>
+      {!readOnly && (
+        <div className="fb-drag-handle" title="Drag to reorder">⠿</div>
+      )}
 
       {/* Actions overlay */}
-      <div className="fb-preview-field__overlay" onClick={(e) => e.stopPropagation()}>
-        <button className="fb-icon-btn" title="Move Left"  onClick={onMoveLeft}  disabled={isFirstInRow}>←</button>
-        <button className="fb-icon-btn" title="Move Right" onClick={onMoveRight} disabled={isLastInRow}>→</button>
-        <button className="fb-icon-btn" title="Duplicate"  onClick={onDuplicate}>⧉</button>
-        <button className="fb-icon-btn fb-icon-btn--danger" title="Delete" onClick={onDelete}>🗑</button>
-      </div>
+      {!readOnly && (
+        <div className="fb-preview-field__overlay" onClick={(e) => e.stopPropagation()}>
+          <button type="button" className="fb-icon-btn" title="Move Left" onClick={onMoveLeft} disabled={isFirstInRow}>←</button>
+          <button type="button" className="fb-icon-btn" title="Move Right" onClick={onMoveRight} disabled={isLastInRow}>→</button>
+          <button type="button" className="fb-icon-btn" title="Duplicate" onClick={onDuplicate}>⧉</button>
+          <button type="button" className="fb-icon-btn fb-icon-btn--danger" title="Delete" onClick={onDelete}>🗑</button>
+        </div>
+      )}
 
       {/* Label */}
       {showLabel && (
         <div className="fb-preview-field__label">
-          {field.label || typeDef?.label || field.type}
+          <span>{field.label || typeDef?.label || field.type}</span>
           {(field.validation?.required || field.required) && (
             <span className="fb-preview-field__required">*</span>
+          )}
+          {hasNameIssue && (
+            <span className="fb-preview-field__invalid-badge" title="Invalid or duplicate field name">
+              ! key
+            </span>
           )}
         </div>
       )}
 
       {/* Simulated control */}
-      <SimField field={field} />
+      <SimField field={field} typeDef={typeDef} />
+
+      {/* Help description */}
+      {field.description && (
+        <p className="fb-preview-field__description">{field.description}</p>
+      )}
 
       {/* Span badge */}
       <div className="fb-span-badge">{field.span || 24}/24</div>
@@ -167,8 +257,9 @@ const FieldCard = ({
 /* ──────────────────────────────────────────
    RowDropZone — thin droppable strip between rows
 ──────────────────────────────────────────── */
-const RowDropZone = ({ afterRowId, onDropAsNewRow }) => {
+const RowDropZone = ({ afterRowId, readOnly, onDropAsNewRow }) => {
   const [active, setActive] = useState(false);
+  if (readOnly) return null;
   return (
     <div
       className={`fb-row-dropzone${active ? " fb-row-dropzone--active" : ""}`}
@@ -185,10 +276,25 @@ const RowDropZone = ({ afterRowId, onDropAsNewRow }) => {
    RowContainer
 ──────────────────────────────────────────── */
 const RowContainer = ({
-  row, rowIndex, totalRows, selected,
-  onSelectField, onDeleteField, onDuplicateField, onMoveField,
-  onDeleteRow, onDuplicateRow, onMoveRow, onAddFieldToRow,
-  onDragStart, onDropOnRow, onDropOnField,
+  row,
+  rowIndex,
+  totalRows,
+  selected,
+  fieldTypes,
+  paletteGroups,
+  readOnly,
+  duplicateNames,
+  onSelectField,
+  onDeleteField,
+  onDuplicateField,
+  onMoveField,
+  onDeleteRow,
+  onDuplicateRow,
+  onMoveRow,
+  onAddFieldToRow,
+  onDragStart,
+  onDropOnRow,
+  onDropOnField,
 }) => {
   const [rowDragOver, setRowDragOver] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -218,12 +324,25 @@ const RowContainer = ({
       className={[
         "fb-row-container",
         isRowSelected ? "fb-row-container--active" : "",
-        rowDragOver   ? "fb-row-container--dragover" : "",
-      ].join(" ")}
+        rowDragOver ? "fb-row-container--dragover" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       /* Drop whole row = append to end of this row */
-      onDragOver={(e) => { e.preventDefault(); setRowDragOver(true); }}
-      onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setRowDragOver(false); }}
-      onDrop={(e) => { e.preventDefault(); setRowDragOver(false); onDropOnRow(row._id); }}
+      onDragOver={(e) => {
+        if (readOnly) return;
+        e.preventDefault();
+        setRowDragOver(true);
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setRowDragOver(false);
+      }}
+      onDrop={(e) => {
+        if (readOnly) return;
+        e.preventDefault();
+        setRowDragOver(false);
+        onDropOnRow(row._id);
+      }}
     >
       {/* Row toolbar */}
       <div className="fb-row-toolbar">
@@ -231,81 +350,100 @@ const RowContainer = ({
           Row {rowIndex + 1}
           <span className="fb-row-count">{row.fields.length} field{row.fields.length !== 1 ? "s" : ""}</span>
         </span>
-        <div className="fb-row-actions">
-          <div className="fb-add-field-wrap" ref={pickerRef}>
-            <button
-              type="button"
-              className="fb-btn fb-btn--add-field"
-              title="Add field to this row"
-              aria-haspopup="menu"
-              aria-expanded={pickerOpen}
-              onClick={(e) => {
-                e.stopPropagation();
-                setPickerOpen((open) => !open);
-              }}
-            >
-              ⊕ Add Field to Row
-            </button>
-            {pickerOpen && (
-              <div
-                className="fb-field-picker"
-                role="menu"
-                aria-label="Choose a field type to add to this row"
-                onClick={(e) => e.stopPropagation()}
+        {!readOnly && (
+          <div className="fb-row-actions">
+            <div className="fb-add-field-wrap" ref={pickerRef}>
+              <button
+                type="button"
+                className="fb-btn fb-btn--add-field"
+                title="Add field to this row"
+                aria-haspopup="menu"
+                aria-expanded={pickerOpen}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setPickerOpen((open) => !open);
+                }}
               >
-                {PALETTE_GROUPS.map((group) => (
-                  <div key={group} className="fb-field-picker__group">
-                    <div className="fb-field-picker__group-label">{group}</div>
-                    <div className="fb-field-picker__grid">
-                      {FIELD_TYPES.filter((f) => f.group === group).map((fieldType) => (
-                        <button
-                          key={fieldType.type}
-                          type="button"
-                          role="menuitem"
-                          className="fb-field-picker__item"
-                          onClick={() => {
-                            onAddFieldToRow(fieldType, row._id);
-                            setPickerOpen(false);
-                          }}
-                        >
-                          <span className="fb-field-picker__icon" style={{ background: fieldType.bg }}>
-                            {fieldType.icon}
-                          </span>
-                          <span className="fb-field-picker__label">{fieldType.label}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+                ⊕ Add Field to Row
+              </button>
+              {pickerOpen && (
+                <div
+                  className="fb-field-picker"
+                  role="menu"
+                  aria-label="Choose a field type to add to this row"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {paletteGroups.map((group) => {
+                    const groupFields = fieldTypes.filter((f) => (f.group || "Custom") === group);
+                    if (groupFields.length === 0) return null;
+                    return (
+                      <div key={group} className="fb-field-picker__group">
+                        <div className="fb-field-picker__group-label">{group}</div>
+                        <div className="fb-field-picker__grid">
+                          {groupFields.map((fieldType) => (
+                            <button
+                              key={fieldType.type}
+                              type="button"
+                              role="menuitem"
+                              className="fb-field-picker__item"
+                              onClick={() => {
+                                onAddFieldToRow(fieldType, row._id);
+                                setPickerOpen(false);
+                              }}
+                            >
+                              <span
+                                className="fb-field-picker__icon"
+                                style={fieldType.bg ? { background: fieldType.bg } : undefined}
+                              >
+                                {fieldType.icon}
+                              </span>
+                              <span className="fb-field-picker__label">{fieldType.label}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+            <button type="button" className="fb-icon-btn" title="Move Up" onClick={() => onMoveRow(row._id, -1)} disabled={rowIndex === 0}>↑</button>
+            <button type="button" className="fb-icon-btn" title="Move Down" onClick={() => onMoveRow(row._id, 1)} disabled={rowIndex === totalRows - 1}>↓</button>
+            <button type="button" className="fb-icon-btn" title="Duplicate Row" onClick={() => onDuplicateRow(row._id)}>⧉</button>
+            <button type="button" className="fb-icon-btn fb-icon-btn--danger" title="Delete Row" onClick={() => onDeleteRow(row._id)}>🗑</button>
           </div>
-          <button type="button" className="fb-icon-btn" title="Move Up"    onClick={() => onMoveRow(row._id, -1)} disabled={rowIndex === 0}>↑</button>
-          <button type="button" className="fb-icon-btn" title="Move Down"  onClick={() => onMoveRow(row._id,  1)} disabled={rowIndex === totalRows - 1}>↓</button>
-          <button type="button" className="fb-icon-btn" title="Duplicate Row" onClick={() => onDuplicateRow(row._id)}>⧉</button>
-          <button type="button" className="fb-icon-btn fb-icon-btn--danger" title="Delete Row" onClick={() => onDeleteRow(row._id)}>🗑</button>
-        </div>
+        )}
       </div>
 
       {/* Fields side-by-side */}
       <div className="fb-row-fields">
-        {row.fields.map((field, fi) => (
-          <FieldCard
-            key={field._id}
-            field={field}
-            rowId={row._id}
-            isSelected={selected?.fieldId === field._id}
-            isFirstInRow={fi === 0}
-            isLastInRow={fi === row.fields.length - 1}
-            onSelect={() => onSelectField(row._id, field._id)}
-            onDelete={() => onDeleteField(row._id, field._id)}
-            onDuplicate={() => onDuplicateField(row._id, field._id)}
-            onMoveLeft={() => onMoveField(row._id, field._id, -1)}
-            onMoveRight={() => onMoveField(row._id, field._id, 1)}
-            onDragStart={onDragStart}
-            onDropOnField={onDropOnField}
-          />
-        ))}
+        {row.fields.map((field, fi) => {
+          const typeDef = getFieldType(field.type, fieldTypes);
+          const hasNameIssue =
+            !field.name ||
+            !FIELD_NAME_REGEX.test(field.name) ||
+            Boolean(duplicateNames?.has(field.name));
+          return (
+            <FieldCard
+              key={field._id}
+              field={field}
+              rowId={row._id}
+              typeDef={typeDef}
+              isSelected={selected?.fieldId === field._id}
+              isFirstInRow={fi === 0}
+              isLastInRow={fi === row.fields.length - 1}
+              readOnly={readOnly}
+              hasNameIssue={hasNameIssue}
+              onSelect={() => onSelectField(row._id, field._id)}
+              onDelete={() => onDeleteField(row._id, field._id)}
+              onDuplicate={() => onDuplicateField(row._id, field._id)}
+              onMoveLeft={() => onMoveField(row._id, field._id, -1)}
+              onMoveRight={() => onMoveField(row._id, field._id, 1)}
+              onDragStart={onDragStart}
+              onDropOnField={onDropOnField}
+            />
+          );
+        })}
       </div>
     </div>
   );
@@ -315,11 +453,27 @@ const RowContainer = ({
    FormCanvas — main export
 ──────────────────────────────────────────── */
 const FormCanvas = ({
-  rows, selected, formMeta,
-  onSelectField, onDeleteField, onDuplicateField, onMoveField,
-  onDeleteRow, onDuplicateRow, onMoveRow, onAddFieldToRow,
-  onDragStart, onDropOnRow, onDropAsNewRow,
+  rows,
+  selected,
+  formMeta,
+  fieldTypes = FIELD_TYPES,
+  paletteGroups,
+  readOnly = false,
+  duplicateNames,
+  onSelectField,
+  onDeleteField,
+  onDuplicateField,
+  onMoveField,
+  onDeleteRow,
+  onDuplicateRow,
+  onMoveRow,
+  onAddFieldToRow,
+  onDragStart,
+  onDropOnRow,
+  onDropAsNewRow,
 }) => {
+  const groups = paletteGroups || getPaletteGroups(fieldTypes);
+
   return (
     <div className="fb-designer">
       <div className="fb-form-preview">
@@ -335,7 +489,11 @@ const FormCanvas = ({
             <div className="fb-form-preview__empty">
               <div className="fb-form-preview__empty-icon">🏗️</div>
               <p className="fb-form-preview__empty-title">Your form is empty</p>
-              <p className="fb-form-preview__empty-hint">Click a field type in the left panel to start building</p>
+              <p className="fb-form-preview__empty-hint">
+                {readOnly
+                  ? "No fields configured in this form"
+                  : "Click a field type in the left panel to start building"}
+              </p>
             </div>
           ) : (
             <>
@@ -346,6 +504,10 @@ const FormCanvas = ({
                     rowIndex={ri}
                     totalRows={rows.length}
                     selected={selected}
+                    fieldTypes={fieldTypes}
+                    paletteGroups={groups}
+                    readOnly={readOnly}
+                    duplicateNames={duplicateNames}
                     onSelectField={onSelectField}
                     onDeleteField={onDeleteField}
                     onDuplicateField={onDuplicateField}
@@ -359,11 +521,15 @@ const FormCanvas = ({
                     onDropOnField={onDropOnRow} /* field-level drop uses row drop handler */
                   />
                   {/* Drop zone between rows */}
-                  <RowDropZone afterRowId={row._id} onDropAsNewRow={onDropAsNewRow} />
+                  <RowDropZone
+                    afterRowId={row._id}
+                    readOnly={readOnly}
+                    onDropAsNewRow={onDropAsNewRow}
+                  />
                 </React.Fragment>
               ))}
 
-              <div style={{ marginTop: 8 }}>
+              <div className="fb-sim-submit-wrap">
                 <div className="fb-sim-submit">{formMeta?.submitLabel || "Submit"}</div>
               </div>
             </>

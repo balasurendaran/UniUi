@@ -143,6 +143,186 @@ const formConfig = { /* paste here */ };
 
 ---
 
+### Host Integration, Edit Mode, Custom Types & Theming (v1.2.0)
+
+`<FormBuilder>` supports both **Create** and **Edit** workflows, read-only viewing, custom field types, host UI controls, imperative refs, field-level CSS hooks, CSS variable theming, and full TypeScript declarations (`dist/index.d.ts`).
+
+#### Edit mode (`initialConfig`), live updates (`onChange`), and imperative ref
+
+```tsx
+import { useRef, useState } from 'react';
+import { FormBuilder, type FormBuilderRef, type FormConfig } from 'uni-ui-form-builder';
+import 'uni-ui-form-builder/style.css';
+
+export function SchemaEditor({ existingConfig }: { existingConfig: FormConfig }) {
+  const builderRef = useRef<FormBuilderRef>(null);
+  const [dirty, setDirty] = useState(false);
+
+  const handleSave = () => {
+    const latest = builderRef.current?.getConfig();
+    if (latest) {
+      console.log('Saving schema:', latest);
+      setDirty(false);
+    }
+  };
+
+  return (
+    <>
+      <button onClick={handleSave} disabled={!dirty}>Save Schema</button>
+      <FormBuilder
+        ref={builderRef}
+        initialConfig={existingConfig}
+        onChange={() => setDirty(true)}
+        hideTopBar
+        hideExportButton
+        hideClearAll
+        switchToJsonOnExport={false}
+        onConfirmClear={async () => window.confirm('Discard all fields?')}
+      />
+    </>
+  );
+}
+```
+
+#### Read-only mode (`readOnly`)
+
+Disable palette additions, drag-and-drop, property editing, duplicate, move, delete, and clear actions while still allowing users to inspect fields, preview the form, and copy JSON:
+
+```tsx
+<FormBuilder initialConfig={existingConfig} readOnly />
+```
+
+#### Custom field types (`customFieldTypes` / `fieldTypes`)
+
+Append custom types (or replace the default palette with `fieldTypes`), including first-class support for `reference` (`field.to`), `array` (`field.of`), and custom config/preview renderers:
+
+```tsx
+const customFieldTypes = [
+  {
+    type: 'slug',
+    label: 'Slug',
+    icon: '🔗',
+    group: 'Content',
+    defaults: { label: 'Slug', placeholder: 'my-page-slug' },
+    supports: { placeholder: true, minMaxLength: true, span: true },
+  },
+  {
+    type: 'reference',
+    label: 'Reference',
+    icon: '📎',
+    group: 'Content',
+    defaults: { label: 'Linked Entry' },
+    supports: { referenceTarget: true, span: true },
+  },
+  {
+    type: 'array',
+    label: 'Array / List',
+    icon: '📚',
+    group: 'Content',
+    defaults: { label: 'Items', of: 'string' },
+    supports: { arrayItemType: true, span: true },
+  },
+];
+
+<FormBuilder
+  customFieldTypes={customFieldTypes}
+  referenceTargets={[
+    { value: 'author', label: 'Author' },
+    { value: 'category', label: 'Category' },
+  ]}
+  arrayItemTypes={[
+    { value: 'string', label: 'String' },
+    { value: 'slug', label: 'Slug' },
+    { value: 'image', label: 'Image' },
+  ]}
+/>
+```
+
+#### Field-level CSS classes & semantic attributes
+
+Setting **Class Name** (`field.className`) in the Properties panel applies it to both:
+- `.fb-preview-field` in the Designer canvas
+- `.field-group-col` in Preview and `<FormFields>`
+
+Both wrappers also expose `data-field-type={field.type}` and `data-field-name={field.name}`. You can optionally set `inputClassName` on a field config to style the underlying input control directly.
+
+```css
+.field-group-col.highlight-field,
+.fb-preview-field[data-field-type="slug"] {
+  border-left: 3px solid var(--fb-accent);
+  padding-left: 12px;
+}
+```
+
+#### Theming with CSS custom properties (`--fb-*`)
+
+Override variables on `:root` or `.fb-root` to match your host app theme without `!important`:
+
+```css
+.fb-root {
+  --fb-bg: #f8fafc;
+  --fb-surface: #ffffff;
+  --fb-surface-hover: #f1f5f9;
+  --fb-border: #e2e8f0;
+  --fb-border-strong: #cbd5e1;
+  --fb-text: #0f172a;
+  --fb-text-muted: #475569;
+  --fb-text-faint: #64748b;
+  --fb-accent: #2563eb;
+  --fb-accent-soft: rgba(37, 99, 235, 0.1);
+  --fb-accent-border: #93c5fd;
+  --fb-danger: #dc2626;
+  --fb-font-sans: 'Inter', system-ui, sans-serif;
+  --fb-font-mono: 'JetBrains Mono', monospace;
+  --fb-radius: 8px;
+}
+```
+
+#### Standalone Form & Input Controls (Untitled UI-inspired, Ant Design v5)
+
+Six additional `UniUi*` form control wrappers are exported as standalone library components (ready to use directly or wire into `FormBuilder` in a later release) with shared `--uni-*` CSS custom properties and zero extra dependencies:
+
+| Component | Based on | Highlights |
+|---|---|---|
+| `UniUiSelect` | `antd` `Select` | Searchable combobox, single/multiple/tags mode, normalizes `{ value }` and `{ key }` options |
+| `UniUiSlider` | `antd` `Slider` | Single or range slider, live value readout, custom `formatValue` |
+| `UniUiTagInput` | `antd` `Select` (`tags`) + `Tag` | Pill chips with close button, comma token separator, autocomplete suggestions |
+| `UniUiRating` | `antd` `Rate` | Star rating with `allowHalf`, custom `count`, optional numeric readout |
+| `UniUiTextArea` | `antd` `Input.TextArea` | Dedicated multi-line input with `label`, `hint`, `error`, `showCount`, `autoSize` |
+| `UniUiColorPicker` | `antd` `ColorPicker` | Color picker with `format`, `showText`, `presets`, and error state |
+
+```tsx
+import {
+  UniUiSelect,
+  UniUiSlider,
+  UniUiTagInput,
+  UniUiRating,
+  UniUiTextArea,
+  UniUiColorPicker,
+} from 'uni-ui-form-builder';
+import 'uni-ui-form-builder/style.css';
+
+<UniUiSelect
+  label="Category"
+  required
+  options={[
+    { value: 'design', label: 'Design' },
+    { value: 'engineering', label: 'Engineering' },
+  ]}
+  hint="Choose a primary category"
+/>
+
+<UniUiSlider label="Budget" range min={0} max={1000} formatValue={(v) => `$${v}`} />
+<UniUiTagInput label="Tags" options={['react', 'antd', 'ui']} placeholder="Add tags…" />
+<UniUiRating label="Confidence" allowHalf showValue />
+<UniUiTextArea label="Summary" rows={4} showCount maxLength={300} />
+<UniUiColorPicker label="Brand Color" defaultValue="#7c3aed" />
+```
+
+Override `--uni-label-color`, `--uni-hint-color`, `--uni-error-color`, `--uni-tag-bg`, `--uni-tag-color`, or `--uni-tag-border` on `:root` or a parent wrapper to match your app theme.
+
+---
+
 
 ## 📦 Installation
 
