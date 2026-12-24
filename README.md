@@ -132,14 +132,55 @@ const formConfig = { /* paste here */ };
 
 ---
 
-### Supported Field Types
+### Supported Field Types (32 Built-In)
+
+`DEFAULT_FIELD_TYPES` ships with **32 built-in field types** across 6 groups (plus schema aliases `string`, `boolean`, `date`, `image`, and `otp` in `<FormFields>`):
 
 | Group | Types |
 |---|---|
-| **Text Inputs** | Text, Textarea, Email, Password, Number |
-| **Selection** | Dropdown, Radio Group, Checkbox |
-| **Date & Time** | Date Picker, Time Picker |
-| **Special** | Phone Number, Toggle Switch, OTP Input, File Upload |
+| **Text Inputs (9)** | `text`, `textArea`, `email`, `password`, `number`, `search`, `currency`, `url`, `slug` |
+| **Selection (8)** | `select`, `multiSelect`, `dropdown`, `radio`, `checkbox`, `checkboxGroup`, `radioCards`, `tagInput` |
+| **Date & Time (4)** | `datePicker`, `timePicker`, `dateTimePicker`, `dateRange` |
+| **Advanced (3)** | `slider`, `rating`, `colorPicker` |
+| **Special (6)** | `phoneInput`, `switch`, `otP` (alias `otp`), `ipAddress`, `cardInput`, `fileUpload` |
+| **Relations & Lists (2)** | `reference` (`field.to`), `array` (`field.of`) |
+
+> **Schema aliases in `<FormFields>`:** `string` → `text`, `boolean` → `checkbox`, `date` → `datePicker`, `image` → `fileUpload`, `otp` → `otP`. Unknown field types fall back to a plain text input instead of rendering nothing, and `field.description` is rendered once below every field.
+
+---
+
+### What's New in v1.2.1 & v1.3.0
+
+- **32 built-in field types (`DEFAULT_FIELD_TYPES`)** — Added `search`, `currency`, `url`, `slug`, `select`, `multiSelect`, `checkboxGroup`, `radioCards`, `tagInput`, `dateTimePicker`, `dateRange`, `slider`, `rating`, `colorPicker`, `ipAddress` (IPv4/IPv6 with pattern validation), `cardInput` (auto-formatting + VISA/MC/AMEX/DISC/RuPay badge), `reference`, and `array`, and polished `UniUiOTP` (clean RHF binding, `length`/`mask`/`status`, no console spam).
+- **Exported `DEFAULT_FIELD_TYPES`** — Extend or filter defaults safely when customizing the palette:
+  ```tsx
+  import { FormBuilder, DEFAULT_FIELD_TYPES } from 'uni-ui-form-builder';
+
+  <FormBuilder fieldTypes={[...DEFAULT_FIELD_TYPES, ...myCustomTypes]} />
+  ```
+  *(Or pass `customFieldTypes={myCustomTypes}` to append/override without replacing the 32 built-in fields.)*
+- **Interactive custom field types (`renderField`)** — Add `renderField` to any `FieldTypeDefinition` and pass `fieldTypes` or `customFieldTypes` to `<FormFields>` (automatically forwarded from `<FormBuilder>`'s Preview tab):
+  ```tsx
+  const customFieldTypes = [
+    {
+      type: 'badgeInput',
+      label: 'Badge',
+      group: 'Custom',
+      renderField: ({ field, value, onChange, error, disabled }) => (
+        <input
+          name={field.name}
+          value={String(value ?? '')}
+          onChange={(e) => onChange(e.target.value)}
+          disabled={disabled}
+          aria-invalid={Boolean(error)}
+        />
+      ),
+    },
+  ];
+
+  <FormFields formConfig={formConfig} customFieldTypes={customFieldTypes} />
+  ```
+- **Preview tab & `<FormFields>` fixes** — Removed redundant `...register(undefined, undefined)` spread inside `<Controller>`, normalized JSON-safe string regex `validation.pattern` rules into `RegExp`, synced Preview tab remounts on field property changes (`name`, `type`, `defaultValue`, `options`, `required`, `readOnly`, `to`, `of`, `validation`), wired `<FormProvider {...formMethods}>` for `fileUpload`/`image`, and moved `PreviewValues` styles to CSS variables (`--fb-code-bg`, `--fb-code-text`, `--fb-border`, `--fb-radius-md`, `--fb-font-mono`).
 
 ---
 
@@ -280,7 +321,7 @@ Override variables on `:root` or `.fb-root` to match your host app theme without
 
 #### Standalone Form & Input Controls (Untitled UI-inspired, Ant Design v5)
 
-Six additional `UniUi*` form control wrappers are exported as standalone library components (ready to use directly or wire into `FormBuilder` in a later release) with shared `--uni-*` CSS custom properties and zero extra dependencies:
+Eight additional `UniUi*` form control wrappers are exported as standalone library components and wired directly into `<FormBuilder>` and `<FormFields>` with shared `--uni-*` CSS custom properties and zero extra dependencies:
 
 | Component | Based on | Highlights |
 |---|---|---|
@@ -290,6 +331,8 @@ Six additional `UniUi*` form control wrappers are exported as standalone library
 | `UniUiRating` | `antd` `Rate` | Star rating with `allowHalf`, custom `count`, optional numeric readout |
 | `UniUiTextArea` | `antd` `Input.TextArea` | Dedicated multi-line input with `label`, `hint`, `error`, `showCount`, `autoSize` |
 | `UniUiColorPicker` | `antd` `ColorPicker` | Color picker with `format`, `showText`, `presets`, and error state |
+| `UniUiIpAddress` | `antd` `Input` | IPv4 / IPv6 / both (`version`), prefix badge, whitespace stripping, monospace font |
+| `UniUiCardInput` | `antd` `Input` | Auto-formatted card input (AMEX 15 / standard 16), live network badge (`VISA`, `MC`, `AMEX`, `DISC`, `RuPay`) |
 
 ```tsx
 import {
@@ -299,6 +342,9 @@ import {
   UniUiRating,
   UniUiTextArea,
   UniUiColorPicker,
+  UniUiIpAddress,
+  UniUiCardInput,
+  UniUiOTP,
 } from 'uni-ui-form-builder';
 import 'uni-ui-form-builder/style.css';
 
@@ -317,6 +363,9 @@ import 'uni-ui-form-builder/style.css';
 <UniUiRating label="Confidence" allowHalf showValue />
 <UniUiTextArea label="Summary" rows={4} showCount maxLength={300} />
 <UniUiColorPicker label="Brand Color" defaultValue="#7c3aed" />
+<UniUiIpAddress label="Server IP" version="v4" placeholder="192.168.1.1" />
+<UniUiCardInput label="Card Number" placeholder="1234 5678 9012 3456" />
+<UniUiOTP length={6} />
 ```
 
 Override `--uni-label-color`, `--uni-hint-color`, `--uni-error-color`, `--uni-tag-bg`, `--uni-tag-color`, or `--uni-tag-border` on `:root` or a parent wrapper to match your app theme.
@@ -719,30 +768,23 @@ export default function FeedbackSurvey() {
 
 ---
 
-## 🚧 Missing Field Types — Enhancement Roadmap
+## 🚧 Remaining Roadmap
 
-Compared to SurveyJS and other mature form builders, the following field types are **not yet present** in UniUi and represent clear opportunities for contribution:
+Many previously planned fields (Slider, Rating, Searchable Select, Multi-Select, Color Picker, Time Picker, Date & Time, Date Range, Tag Input, URL, Slug, IP Address, ATM/Card Number, Currency, Checkbox Group, Radio Cards, OTP, Reference, and Array) are now built in. Remaining opportunities for contribution:
 
-### 🔴 High Priority (Core Form Builder Gaps)
+### 🔴 High Priority
 
-| Missing Field | Description | SurveyJS Equivalent |
+| Missing Field / Feature | Description | SurveyJS Equivalent |
 |---|---|---|
-| **Slider / Range** | Numeric range input with min/max/step | `rating`, `nouislider` |
-| **Star Rating** | Click-to-rate 1–5 (or 1–10) stars | `rating` |
-| **Rich Text Editor** | WYSIWYG for formatted text answers | `comment` with HTML |
+| **Rich Text Editor** | WYSIWYG for formatted text answers (e.g. TipTap via `customFieldTypes`) | `comment` with HTML |
 | **Signature Pad** | Draw/capture signature | `signaturepad` |
 | **Multi-step / Wizard** | Paginated multi-page forms | `pages` array |
 | **Conditional Logic** | Show/hide fields based on other answers | `visibleIf` |
-| **Dropdown with Search (Autocomplete)** | Searchable select with async options | `dropdown` |
 
 ### 🟡 Medium Priority (Quality-of-Life)
 
 | Missing Field | Description |
 |---|---|
-| **Color Picker** | Select a hex/RGB color value |
-| **Time Picker** | Time-only input (separate from date) |
-| **Tags Input** | Free-form multi-value input |
-| **URL Input** | Input with URL validation and preview |
 | **Numeric Rating (NPS)** | 0–10 Net Promoter Score scale |
 | **Address Block** | Composite field: street, city, state, zip, country |
 | **Ranking / Drag-to-sort** | Drag items to rank them in order |
@@ -757,9 +799,7 @@ Compared to SurveyJS and other mature form builders, the following field types a
 | **Captcha** | reCAPTCHA / hCaptcha block |
 | **Hidden Field** | Non-visible field to pass metadata |
 | **Calculated Field** | Auto-computed from other field values |
-| **Payment Field** | Stripe/Razorpay card input block |
 | **Multi-file Upload** | Upload multiple files at once |
-| **OTP Input** | 4/6-digit one-time PIN entry |
 
 ---
 
@@ -786,11 +826,11 @@ git checkout -b feature/your-feature-name
 
 ### 4. Adding a New Field Type
 
-1. Create a new component in `src/components/fields/YourField.jsx`
-2. Register it in the field type resolver (e.g. `src/utils/fieldRenderer.js`)
-3. Add PropTypes / JSDoc for the schema config properties
-4. Write a usage example in `src/stories/` or `src/demo/`
-5. Export it from the main `index.js`
+1. Create a new component in `src/components/<field-name>/` (or wrapper in `src/components/form-fields/fields/<field-name>-field.jsx`)
+2. Add its palette metadata to `FIELD_TYPES` in `src/components/form-builder/field-types.js`
+3. Register its runtime renderer in `src/components/form-fields/field-mapper.js` (and `BUILTIN_WRAPPER_TYPES` in `src/components/form-fields/form-fields.jsx` if needed)
+4. Add a Designer canvas preview in `src/components/form-builder/form-canvas.jsx`
+5. Export any standalone component from `src/index.js` and declare types in `src/index.d.ts`
 
 ### 5. Lint & Build
 
