@@ -1,10 +1,21 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import viteCompression from "vite-plugin-compression";
+import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+const copyTypesPlugin = () => ({
+  name: "copy-types",
+  closeBundle() {
+    const src = path.resolve(__dirname, "src/index.d.ts");
+    const dest = path.resolve(__dirname, "dist/index.d.ts");
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.copyFileSync(src, dest);
+  },
+});
 
 export default defineConfig({
   plugins: [
@@ -14,6 +25,7 @@ export default defineConfig({
       ext: ".gz",
       deleteOriginFile: false,
     }),
+    copyTypesPlugin(),
   ],
   resolve: {
     alias: {

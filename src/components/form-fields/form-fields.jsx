@@ -8,6 +8,7 @@ import UniUiPreviewValues from "components/preview-values";
 import { fieldMapper } from "components/form-fields/field-mapper";
 import Typography from "components/typography/typography";
 import UniUiUpload from "components/file-upload";
+import "./form-fields.css";
 
 const FormFields = ({ formConfig, onSubmit: onSubmitProp }) => {
   const {
@@ -35,12 +36,15 @@ const FormFields = ({ formConfig, onSubmit: onSubmitProp }) => {
     }
   };
 
-  const getError = (errors, name) => {
-    return name.split(".").reduce((acc, part) => acc?.[part], errors);
+  const getError = (errs, name) => {
+    return name.split(".").reduce((acc, part) => acc?.[part], errs);
   };
 
   // Watch all form values
   const allValues = watch();
+
+  const submitButtonConfig = formConfig?.submitButton || {};
+  const submitLabel = submitButtonConfig.children || "Submit";
 
   return (
     <div>
@@ -53,20 +57,20 @@ const FormFields = ({ formConfig, onSubmit: onSubmitProp }) => {
                   <div key={key} className={`${className || "card"}`}>
                     <h2>{title}</h2>
                     {actions && actions.length > 0 && (
-                      <div style={{ marginBottom: 16 }}>
+                      <div className="field-group-col__actions">
                         <UniUiActionButtons
                           actions={actions}
                           onAction={handleAction}
                         />
                       </div>
                     )}
-                    {fieldGroups.map(({ key, actions, fields }, idx) => {
+                    {fieldGroups.map(({ key: groupKey, actions: groupActions, fields }, idx) => {
                       return (
-                        <div key={`${key + idx}`} className="field-group-row">
-                          {actions && actions.length > 0 && (
-                            <div style={{ marginBottom: 16 }}>
+                        <div key={`${groupKey + idx}`} className="field-group-row">
+                          {groupActions && groupActions.length > 0 && (
+                            <div className="field-group-col__actions">
                               <UniUiActionButtons
-                                actions={actions}
+                                actions={groupActions}
                                 onAction={handleAction}
                               />
                             </div>
@@ -76,6 +80,9 @@ const FormFields = ({ formConfig, onSubmit: onSubmitProp }) => {
                               name,
                               label,
                               type,
+                              description,
+                              className: fieldClassName,
+                              inputClassName,
                               validation,
                               size,
                               placeholder,
@@ -84,8 +91,17 @@ const FormFields = ({ formConfig, onSubmit: onSubmitProp }) => {
                               handleCustomRequest,
                               ...field
                             }) => {
+                              const colClassName = ["field-group-col", fieldClassName]
+                                .filter(Boolean)
+                                .join(" ");
+
                               return (
-                                <div key={name} className="field-group-col">
+                                <div
+                                  key={name}
+                                  className={colClassName}
+                                  data-field-type={type}
+                                  data-field-name={name}
+                                >
                                   {label && (
                                     <UniUiLabel
                                       name={name}
@@ -108,12 +124,20 @@ const FormFields = ({ formConfig, onSubmit: onSubmitProp }) => {
 
                                       if (type === "fileUpload") {
                                         return (
-                                          <UniUiUpload
-                                            key={name}
-                                            name={name}
-                                            control={control}
-                                            fileUpload={handleCustomRequest}
-                                          />
+                                          <>
+                                            <UniUiUpload
+                                              key={name}
+                                              name={name}
+                                              control={control}
+                                              fileUpload={handleCustomRequest}
+                                              className={inputClassName}
+                                            />
+                                            {description && (
+                                              <p className="field-group-col__description">
+                                                {description}
+                                              </p>
+                                            )}
+                                          </>
                                         );
                                       }
 
@@ -142,22 +166,29 @@ const FormFields = ({ formConfig, onSubmit: onSubmitProp }) => {
                                                 value={controllerField.value}
                                                 checked={controllerField.value} // for checkbox/radio
                                                 dragger={dragger} // for file upload
+                                                className={inputClassName}
                                                 {...field} // spread other props
                                               />
                                             )}
                                           />
+
+                                          {description && (
+                                            <p className="field-group-col__description">
+                                              {description}
+                                            </p>
+                                          )}
 
                                           {errorObj && (
                                             <>
                                               {errorObj.types
                                                 ? Object.values(
                                                     errorObj.types
-                                                  ).map((msg, idx) => (
+                                                  ).map((msg, errIdx) => (
                                                     <Typography
                                                       variant="caption"
                                                       error
                                                       gutterBottom
-                                                      key={`${idx}-${msg}`}
+                                                      key={`${errIdx}-${msg}`}
                                                     >
                                                       {msg}
                                                     </Typography>
@@ -175,18 +206,23 @@ const FormFields = ({ formConfig, onSubmit: onSubmitProp }) => {
                                             </>
                                           )}
                                           {isTouched && (
-                                            <div style={{ color: "blue" }}>
+                                            <div className="field-group-col__state--touched">
                                               Touched
                                             </div>
                                           )}
                                           {isDirty && (
-                                            <div style={{ color: "orange" }}>
+                                            <div className="field-group-col__state--dirty">
                                               Dirty (Value changed)
                                             </div>
                                           )}
                                         </>
                                       );
                                     })()}
+                                  {!fieldMapper[type] && description && (
+                                    <p className="field-group-col__description">
+                                      {description}
+                                    </p>
+                                  )}
                                 </div>
                               );
                             }
@@ -199,7 +235,13 @@ const FormFields = ({ formConfig, onSubmit: onSubmitProp }) => {
               );
             }
           )}
-          <UniUiButton type="submit">Submit</UniUiButton>
+          <UniUiButton
+            type="submit"
+            className={submitButtonConfig.className}
+            style={submitButtonConfig.style}
+          >
+            {submitLabel}
+          </UniUiButton>
         </form>
       </FormProvider>
       {/* Preview Mode */}
