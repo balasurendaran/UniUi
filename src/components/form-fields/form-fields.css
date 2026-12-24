@@ -19,3 +19,11 @@
   color: #d97706;
   font-size: 11px;
 }
+
+.field-group-col__input--slug {
+  font-family: var(--fb-font-mono, 'SF Mono', 'Fira Code', 'Cascadia Code', monospace);
+}
+
+.field-group-col__input--reference {
+  width: 100%;
+}

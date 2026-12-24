@@ -12,6 +12,11 @@ import UniUiCheckBox from "components/checkbox";
 import UniUiButton from "components/button";
 import UniUiLabel from "components/label";
 import UniUiActionButtons from "components/action-buttons";
+import {
+  ArrayField,
+  ReferenceField,
+  SlugField,
+} from "components/form-fields/builtin-fields";
 
 export const fieldMapper = {
   label: UniUiLabel,
@@ -21,6 +26,9 @@ export const fieldMapper = {
   email: UniUiInput,
   password: UniUiInput,
   number: UniUiInput,
+  slug: SlugField,
+  reference: ReferenceField,
+  array: ArrayField,
   switch: UniUiSwitch,
   checkbox: UniUiCheckBox,
   radio: UniUiRadio,
@@ -32,5 +40,9 @@ export const fieldMapper = {
   cardWithOptions: UniUiCardWithOptions,
   fileUpload: UniUiFileUpload,
   actions: UniUiActionButtons,
-  // Add more field types as needed
+  // Schema-type aliases
+  string: UniUiInput,
+  boolean: UniUiCheckBox,
+  date: UniUiDatePicker,
+  image: UniUiFileUpload,
 };

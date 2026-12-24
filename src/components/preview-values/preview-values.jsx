@@ -1,4 +1,5 @@
 import React from "react";
+import "./preview-values.css";
 
 const UniUiPreviewValues = ({ values, touchedFields, dirtyFields }) => {
   /**
@@ -26,21 +27,9 @@ const UniUiPreviewValues = ({ values, touchedFields, dirtyFields }) => {
   }
 
   return (
-    <div style={{ marginTop: 32 }}>
+    <div className="uni-preview-values">
       <h3>Preview Values</h3>
-      <pre
-        style={{
-          background: "#f6f8fa",
-          padding: 16,
-          borderRadius: 8,
-          fontSize: 14,
-          overflowX: "auto",
-          fontFamily:
-            "Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
-          whiteSpace: "pre-wrap",
-          wordBreak: "break-all",
-        }}
-      >
+      <pre className="uni-preview-values__pre">
         {JSON.stringify(
           {
             values: serializeValues(values),

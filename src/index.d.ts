@@ -1,4 +1,5 @@
 import type { CSSProperties, ForwardRefExoticComponent, ReactNode, RefAttributes, ComponentType } from "react";
+import type { Control } from "react-hook-form";
 
 export interface FieldValidationRule<T = number | RegExp | string> {
   value: T;
@@ -120,6 +121,15 @@ export interface FieldTypeDefinition {
   renderConfig?: (field: FieldConfig, update: (patch: Partial<FieldConfig>) => void) => ReactNode;
   /** Optional custom preview inside the Designer canvas. */
   renderPreview?: (field: FieldConfig) => ReactNode;
+  /** Optional interactive renderer used in Preview tab and `<FormFields />`. */
+  renderField?: (props: {
+    field: FieldConfig;
+    control: Control<Record<string, unknown>>;
+    value: unknown;
+    onChange: (value: unknown) => void;
+    error?: { message?: string };
+    disabled?: boolean;
+  }) => ReactNode;
 }
 
 export interface SelectOptionItem {
@@ -189,6 +199,10 @@ export interface FormBuilderRef {
 export interface FormFieldsProps {
   formConfig: FormConfig;
   onSubmit?: (data: Record<string, unknown>) => void | Promise<void>;
+  /** Override the default field types (enables custom `renderField` handlers). */
+  fieldTypes?: FieldTypeDefinition[];
+  /** Additional custom field types appended to the defaults. */
+  customFieldTypes?: FieldTypeDefinition[];
 }
 
 export declare const FormBuilder: ForwardRefExoticComponent<
@@ -340,3 +354,4 @@ export declare const UniUiColorPicker: ComponentType<UniUiColorPickerProps>;
 export declare const JSONViewer: ComponentType<Record<string, unknown>>;
 
 export declare const formConfig: FormConfig;
+export declare const DEFAULT_FIELD_TYPES: FieldTypeDefinition[];

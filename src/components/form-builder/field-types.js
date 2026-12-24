@@ -222,6 +222,8 @@ export const FIELD_TYPES = [
 ];
 
 /** Default groups ordered for palette display */
+export const DEFAULT_FIELD_TYPES = FIELD_TYPES;
+
 export const PALETTE_GROUPS = ["Text Inputs", "Selection", "Date & Time", "Special"];
 
 /** Default item type options for `array` fields (`field.of`) */

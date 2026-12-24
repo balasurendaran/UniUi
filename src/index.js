@@ -23,5 +23,6 @@ export { default as UniUiTextArea } from "components/text-area";
 export { default as UniUiColorPicker } from "components/color-picker";
 export { default as JSONViewer } from "components/json-viewer";
 
-// Optionally, export your config if you want users to customize
+// Optionally, export your config and defaults if you want users to customize
 export { formConfig } from "components/form-fields/form-config";
+export { DEFAULT_FIELD_TYPES } from "components/form-builder/field-types";

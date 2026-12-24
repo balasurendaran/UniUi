@@ -1,18 +1,26 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Controller, useForm, FormProvider } from "react-hook-form";
 import UniUiButton from "components/button";
 import UniUiActionButtons from "components/action-buttons";
+import UniUiInput from "components/input";
 import UniUiLabel from "components/label";
 import { useRHFSectionActions } from "hooks/useRHFSectionActions";
 import UniUiPreviewValues from "components/preview-values";
 import { fieldMapper } from "components/form-fields/field-mapper";
+import { normalizeArrayValue } from "components/form-fields/form-helpers";
+import { getFieldType, resolveFieldTypes } from "components/form-builder/field-types";
 import Typography from "components/typography/typography";
 import UniUiUpload from "components/file-upload";
 import "./form-fields.css";
 
-const FormFields = ({ formConfig, onSubmit: onSubmitProp }) => {
+const FormFields = ({
+  formConfig,
+  onSubmit: onSubmitProp,
+  fieldTypes,
+  customFieldTypes,
+}) => {
+  const formMethods = useForm({ mode: "onChange", criteriaMode: "all" });
   const {
-    register,
     handleSubmit,
     formState: { errors, touchedFields, dirtyFields },
     watch,
@@ -20,7 +28,12 @@ const FormFields = ({ formConfig, onSubmit: onSubmitProp }) => {
     reset,
     setValue,
     getValues,
-  } = useForm({ mode: "onChange", criteriaMode: "all" });
+  } = formMethods;
+
+  const resolvedFieldTypes = useMemo(
+    () => resolveFieldTypes(fieldTypes, customFieldTypes),
+    [fieldTypes, customFieldTypes]
+  );
 
   const { handleAction } = useRHFSectionActions({
     reset,
@@ -37,6 +50,7 @@ const FormFields = ({ formConfig, onSubmit: onSubmitProp }) => {
   };
 
   const getError = (errs, name) => {
+    if (!name) return undefined;
     return name.split(".").reduce((acc, part) => acc?.[part], errs);
   };
 
@@ -48,7 +62,7 @@ const FormFields = ({ formConfig, onSubmit: onSubmitProp }) => {
 
   return (
     <div>
-      <FormProvider>
+      <FormProvider {...formMethods}>
         <form onSubmit={handleSubmit(onSubmit)}>
           {formConfig.sections.map(
             ({ key, title, actions, visible, className, fieldGroups }) => {
@@ -64,40 +78,82 @@ const FormFields = ({ formConfig, onSubmit: onSubmitProp }) => {
                         />
                       </div>
                     )}
-                    {fieldGroups.map(({ key: groupKey, actions: groupActions, fields }, idx) => {
-                      return (
-                        <div key={`${groupKey + idx}`} className="field-group-row">
-                          {groupActions && groupActions.length > 0 && (
-                            <div className="field-group-col__actions">
-                              <UniUiActionButtons
-                                actions={groupActions}
-                                onAction={handleAction}
-                              />
-                            </div>
-                          )}
-                          {fields.map(
-                            ({
-                              name,
-                              label,
-                              type,
-                              description,
-                              className: fieldClassName,
-                              inputClassName,
-                              validation,
-                              size,
-                              placeholder,
-                              options,
-                              dragger,
-                              handleCustomRequest,
-                              ...field
-                            }) => {
-                              const colClassName = ["field-group-col", fieldClassName]
+                    {fieldGroups.map(
+                      ({ key: groupKey, actions: groupActions, fields }, idx) => {
+                        return (
+                          <div
+                            key={`${groupKey + idx}`}
+                            className="field-group-row"
+                          >
+                            {groupActions && groupActions.length > 0 && (
+                              <div className="field-group-col__actions">
+                                <UniUiActionButtons
+                                  actions={groupActions}
+                                  onAction={handleAction}
+                                />
+                              </div>
+                            )}
+                            {fields.map((rawField, fieldIdx) => {
+                              const {
+                                name,
+                                label,
+                                type,
+                                description,
+                                className: fieldClassName,
+                                inputClassName,
+                                validation,
+                                size,
+                                placeholder,
+                                options,
+                                dragger,
+                                handleCustomRequest,
+                                defaultValue,
+                                to,
+                                of,
+                                readOnly,
+                                disabled,
+                                ...field
+                              } = rawField;
+
+                              const colClassName = [
+                                "field-group-col",
+                                fieldClassName,
+                              ]
                                 .filter(Boolean)
                                 .join(" ");
 
+                              const typeDef = getFieldType(
+                                type,
+                                resolvedFieldTypes
+                              );
+                              const hasCustomRenderer =
+                                typeof typeDef?.renderField === "function";
+                              const isFileUploadType =
+                                type === "fileUpload" || type === "image";
+                              const useBuiltInUpload =
+                                isFileUploadType && !hasCustomRenderer;
+                              const MappedComponent = fieldMapper[type];
+                              const isFallback =
+                                !hasCustomRenderer &&
+                                !isFileUploadType &&
+                                !MappedComponent;
+                              const FieldComponent =
+                                MappedComponent || UniUiInput;
+                              const resolvedInputType =
+                                isFallback || type === "string" ? "text" : type;
+                              const isDisabled = Boolean(readOnly || disabled);
+                              const resolvedDefaultValue =
+                                type === "array" && defaultValue !== undefined
+                                  ? normalizeArrayValue(defaultValue)
+                                  : defaultValue;
+
+                              const errorObj = getError(errors, name);
+                              const isTouched = !!getError(touchedFields, name);
+                              const isDirty = !!getError(dirtyFields, name);
+
                               return (
                                 <div
-                                  key={name}
+                                  key={`${name || "field"}_${fieldIdx}`}
                                   className={colClassName}
                                   data-field-type={type}
                                   data-field-name={name}
@@ -109,127 +165,144 @@ const FormFields = ({ formConfig, onSubmit: onSubmitProp }) => {
                                       control={control}
                                     />
                                   )}
-                                  {fieldMapper[type] &&
-                                    (() => {
-                                      const FieldComponent = fieldMapper[type];
-                                      const errorObj = getError(errors, name);
-                                      const isTouched = !!getError(
-                                        touchedFields,
-                                        name
-                                      );
-                                      const isDirty = !!getError(
-                                        dirtyFields,
-                                        name
-                                      );
 
-                                      if (type === "fileUpload") {
-                                        return (
-                                          <>
-                                            <UniUiUpload
-                                              key={name}
+                                  {useBuiltInUpload ? (
+                                    <UniUiUpload
+                                      key={name}
+                                      name={name}
+                                      control={control}
+                                      fileUpload={handleCustomRequest}
+                                      className={inputClassName}
+                                    />
+                                  ) : (
+                                    <Controller
+                                      name={name}
+                                      control={control}
+                                      rules={validation}
+                                      defaultValue={resolvedDefaultValue}
+                                      render={({
+                                        field: controllerField,
+                                        fieldState,
+                                      }) => {
+                                        if (hasCustomRenderer) {
+                                          return typeDef.renderField({
+                                            field: rawField,
+                                            control,
+                                            value: controllerField.value,
+                                            onChange: controllerField.onChange,
+                                            error: fieldState.error,
+                                            disabled: isDisabled,
+                                          });
+                                        }
+
+                                        if (
+                                          type === "slug" ||
+                                          type === "reference" ||
+                                          type === "array"
+                                        ) {
+                                          return (
+                                            <FieldComponent
                                               name={name}
-                                              control={control}
-                                              fileUpload={handleCustomRequest}
+                                              value={controllerField.value}
+                                              onChange={controllerField.onChange}
+                                              placeholder={placeholder}
+                                              size={size || "small"}
+                                              options={options}
+                                              to={to}
+                                              of={of}
+                                              error={fieldState.error}
+                                              disabled={isDisabled}
+                                              readOnly={Boolean(readOnly)}
                                               className={inputClassName}
                                             />
-                                            {description && (
-                                              <p className="field-group-col__description">
-                                                {description}
-                                              </p>
-                                            )}
-                                          </>
-                                        );
-                                      }
+                                          );
+                                        }
 
-                                      return (
-                                        <>
-                                          <Controller
-                                            name={name}
-                                            control={control}
-                                            rules={validation}
-                                            render={({
-                                              field: controllerField,
-                                              fieldState,
-                                            }) => (
-                                              <FieldComponent
-                                                {...register(
-                                                  field.name,
-                                                  field.validation
-                                                )}
-                                                {...controllerField}
-                                                type={type}
-                                                label={label}
-                                                error={fieldState.error}
-                                                placeholder={placeholder}
-                                                size={size || "small"}
-                                                options={options} // for dropdown/radio
-                                                value={controllerField.value}
-                                                checked={controllerField.value} // for checkbox/radio
-                                                dragger={dragger} // for file upload
-                                                className={inputClassName}
-                                                {...field} // spread other props
-                                              />
-                                            )}
+                                        return (
+                                          <FieldComponent
+                                            {...controllerField}
+                                            type={resolvedInputType}
+                                            label={label}
+                                            error={fieldState.error}
+                                            placeholder={
+                                              isFallback
+                                                ? placeholder ||
+                                                  `Enter ${label || name || type}`
+                                                : placeholder
+                                            }
+                                            size={size || "small"}
+                                            options={options}
+                                            value={controllerField.value}
+                                            checked={controllerField.value}
+                                            dragger={dragger}
+                                            disabled={
+                                              disabled !== undefined
+                                                ? Boolean(disabled)
+                                                : undefined
+                                            }
+                                            readOnly={
+                                              readOnly !== undefined
+                                                ? Boolean(readOnly)
+                                                : undefined
+                                            }
+                                            className={inputClassName}
+                                            {...field}
                                           />
+                                        );
+                                      }}
+                                    />
+                                  )}
 
-                                          {description && (
-                                            <p className="field-group-col__description">
-                                              {description}
-                                            </p>
-                                          )}
-
-                                          {errorObj && (
-                                            <>
-                                              {errorObj.types
-                                                ? Object.values(
-                                                    errorObj.types
-                                                  ).map((msg, errIdx) => (
-                                                    <Typography
-                                                      variant="caption"
-                                                      error
-                                                      gutterBottom
-                                                      key={`${errIdx}-${msg}`}
-                                                    >
-                                                      {msg}
-                                                    </Typography>
-                                                  ))
-                                                : errorObj.message && (
-                                                    <Typography
-                                                      variant="caption"
-                                                      error
-                                                      gutterBottom
-                                                      key="single-message"
-                                                    >
-                                                      {errorObj.message}
-                                                    </Typography>
-                                                  )}
-                                            </>
-                                          )}
-                                          {isTouched && (
-                                            <div className="field-group-col__state--touched">
-                                              Touched
-                                            </div>
-                                          )}
-                                          {isDirty && (
-                                            <div className="field-group-col__state--dirty">
-                                              Dirty (Value changed)
-                                            </div>
-                                          )}
-                                        </>
-                                      );
-                                    })()}
-                                  {!fieldMapper[type] && description && (
+                                  {description && (
                                     <p className="field-group-col__description">
                                       {description}
                                     </p>
                                   )}
+
+                                  {errorObj && !useBuiltInUpload && (
+                                    <>
+                                      {errorObj.types
+                                        ? Object.values(errorObj.types).map(
+                                            (msg, errIdx) => (
+                                              <Typography
+                                                variant="caption"
+                                                error
+                                                gutterBottom
+                                                key={`${errIdx}-${msg}`}
+                                              >
+                                                {msg}
+                                              </Typography>
+                                            )
+                                          )
+                                        : errorObj.message && (
+                                            <Typography
+                                              variant="caption"
+                                              error
+                                              gutterBottom
+                                              key="single-message"
+                                            >
+                                              {errorObj.message}
+                                            </Typography>
+                                          )}
+                                    </>
+                                  )}
+                                  {isTouched && !useBuiltInUpload && (
+                                    <div className="field-group-col__state--touched">
+                                      Touched
+                                    </div>
+                                  )}
+                                  {isDirty && !useBuiltInUpload && (
+                                    <div className="field-group-col__state--dirty">
+                                      Dirty (Value changed)
+                                    </div>
+                                  )}
                                 </div>
                               );
-                            }
-                          )}
-                        </div>
-                      );
-                    })}
+                            })}
+                          </div>
+                        );
+                      }
+                    )}
                   </div>
                 )
               );
