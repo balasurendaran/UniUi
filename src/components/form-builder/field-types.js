@@ -86,8 +86,127 @@ export const FIELD_TYPES = [
       span: true,
     },
   },
+  {
+    type: "search",
+    label: "Search",
+    icon: "🔍",
+    color: "#6366f1",
+    bg: "rgba(99,102,241,0.12)",
+    group: "Text Inputs",
+    defaults: {
+      label: "Search",
+      placeholder: "Search…",
+      required: false,
+    },
+    supports: {
+      placeholder: true,
+      defaultValue: true,
+      span: true,
+    },
+  },
+  {
+    type: "currency",
+    label: "Currency",
+    icon: "💲",
+    color: "#10b981",
+    bg: "rgba(16,185,129,0.12)",
+    group: "Text Inputs",
+    defaults: {
+      label: "Amount",
+      placeholder: "0.00",
+      currency: "$",
+      required: false,
+    },
+    supports: {
+      placeholder: true,
+      defaultValue: true,
+      span: true,
+    },
+  },
+  {
+    type: "url",
+    label: "URL",
+    icon: "🔗",
+    color: "#0ea5e9",
+    bg: "rgba(14,165,233,0.12)",
+    group: "Text Inputs",
+    defaults: {
+      label: "Website URL",
+      placeholder: "https://example.com",
+      required: false,
+    },
+    supports: {
+      placeholder: true,
+      defaultValue: true,
+      minMaxLength: true,
+      span: true,
+    },
+  },
+  {
+    type: "slug",
+    label: "Slug (URL key)",
+    icon: "🔖",
+    color: "#f97316",
+    bg: "rgba(249,115,22,0.12)",
+    group: "Text Inputs",
+    defaults: {
+      label: "Slug",
+      placeholder: "my-url-slug",
+      required: false,
+    },
+    supports: {
+      placeholder: true,
+      defaultValue: true,
+      minMaxLength: true,
+      span: true,
+    },
+  },
 
   // ── Selection ─────────────────────────────────────────────
+  {
+    type: "select",
+    label: "Select",
+    icon: "📋",
+    color: "#6366f1",
+    bg: "rgba(99,102,241,0.12)",
+    group: "Selection",
+    defaults: {
+      label: "Select",
+      placeholder: "Select an option",
+      required: false,
+      options: [
+        { value: "option_1", label: "Option 1" },
+        { value: "option_2", label: "Option 2" },
+      ],
+    },
+    supports: {
+      placeholder: true,
+      options: true,
+      span: true,
+    },
+  },
+  {
+    type: "multiSelect",
+    label: "Multi-Select",
+    icon: "🗂️",
+    color: "#7c3aed",
+    bg: "rgba(124,58,237,0.12)",
+    group: "Selection",
+    defaults: {
+      label: "Multi-Select",
+      placeholder: "Select multiple options",
+      required: false,
+      options: [
+        { value: "option_1", label: "Option 1" },
+        { value: "option_2", label: "Option 2" },
+      ],
+    },
+    supports: {
+      placeholder: true,
+      options: true,
+      span: true,
+    },
+  },
   {
     type: "dropdown",
     label: "Dropdown",
@@ -142,6 +261,66 @@ export const FIELD_TYPES = [
       span: true,
     },
   },
+  {
+    type: "checkboxGroup",
+    label: "Checkbox Group",
+    icon: "☰",
+    color: "#059669",
+    bg: "rgba(5,150,105,0.12)",
+    group: "Selection",
+    defaults: {
+      label: "Select Options",
+      required: false,
+      options: [
+        { value: "option_1", label: "Option 1" },
+        { value: "option_2", label: "Option 2" },
+      ],
+    },
+    supports: {
+      options: true,
+      span: true,
+    },
+  },
+  {
+    type: "radioCards",
+    label: "Radio Cards",
+    icon: "🪪",
+    color: "#8b5cf6",
+    bg: "rgba(139,92,246,0.12)",
+    group: "Selection",
+    defaults: {
+      label: "Choose Plan",
+      required: false,
+      options: [
+        { value: "basic", label: "Basic", description: "For personal use" },
+        { value: "pro", label: "Pro", description: "For growing teams" },
+      ],
+    },
+    supports: {
+      options: true,
+      span: true,
+    },
+  },
+  {
+    type: "tagInput",
+    label: "Tag Input",
+    icon: "🏷️",
+    color: "#a855f7",
+    bg: "rgba(168,85,247,0.12)",
+    group: "Selection",
+    defaults: {
+      label: "Tags",
+      placeholder: "Add tags…",
+      required: false,
+      options: [],
+    },
+    supports: {
+      placeholder: true,
+      defaultValue: true,
+      options: true,
+      span: true,
+    },
+  },
 
   // ── Date & Time ───────────────────────────────────────────
   {
@@ -153,6 +332,7 @@ export const FIELD_TYPES = [
     group: "Date & Time",
     defaults: { label: "Select Date", placeholder: "Pick a date", required: false },
     supports: {
+      placeholder: true,
       span: true,
     },
   },
@@ -165,6 +345,97 @@ export const FIELD_TYPES = [
     group: "Date & Time",
     defaults: { label: "Select Time", placeholder: "Pick a time", required: false },
     supports: {
+      placeholder: true,
+      span: true,
+    },
+  },
+  {
+    type: "dateTimePicker",
+    label: "Date & Time",
+    icon: "🗓️",
+    color: "#ea580c",
+    bg: "rgba(234,88,12,0.12)",
+    group: "Date & Time",
+    defaults: {
+      label: "Date & Time",
+      placeholder: "Pick date and time",
+      required: false,
+    },
+    supports: {
+      placeholder: true,
+      span: true,
+    },
+  },
+  {
+    type: "dateRange",
+    label: "Date Range",
+    icon: "📆",
+    color: "#d97706",
+    bg: "rgba(217,119,6,0.12)",
+    group: "Date & Time",
+    defaults: {
+      label: "Date Range",
+      required: false,
+    },
+    supports: {
+      span: true,
+    },
+  },
+
+  // ── Advanced ──────────────────────────────────────────────
+  {
+    type: "slider",
+    label: "Slider",
+    icon: "🎚️",
+    color: "#0ea5e9",
+    bg: "rgba(14,165,233,0.12)",
+    group: "Advanced",
+    defaults: {
+      label: "Slider",
+      required: false,
+      min: 0,
+      max: 100,
+      step: 1,
+      defaultValue: 50,
+    },
+    supports: {
+      defaultValue: true,
+      span: true,
+    },
+  },
+  {
+    type: "rating",
+    label: "Rating",
+    icon: "⭐",
+    color: "#eab308",
+    bg: "rgba(234,179,8,0.12)",
+    group: "Advanced",
+    defaults: {
+      label: "Rating",
+      required: false,
+      count: 5,
+      allowHalf: false,
+      defaultValue: 0,
+    },
+    supports: {
+      defaultValue: true,
+      span: true,
+    },
+  },
+  {
+    type: "colorPicker",
+    label: "Color Picker",
+    icon: "🎨",
+    color: "#ec4899",
+    bg: "rgba(236,72,153,0.12)",
+    group: "Advanced",
+    defaults: {
+      label: "Color",
+      required: false,
+      defaultValue: "#7c3aed",
+    },
+    supports: {
+      defaultValue: true,
       span: true,
     },
   },
@@ -202,8 +473,56 @@ export const FIELD_TYPES = [
     color: "#a855f7",
     bg: "rgba(168,85,247,0.12)",
     group: "Special",
-    defaults: { label: "One-Time Password", required: false },
+    defaults: { label: "One-Time Password", length: 6, required: false },
     supports: {
+      span: true,
+    },
+  },
+  {
+    type: "ipAddress",
+    label: "IP Address",
+    icon: "🌐",
+    color: "#0284c7",
+    bg: "rgba(2,132,199,0.12)",
+    group: "Special",
+    defaults: {
+      label: "IP Address",
+      placeholder: "192.168.1.1",
+      version: "v4",
+      required: false,
+      validation: {
+        pattern: {
+          value: "^((25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.){3}(25[0-5]|2[0-4]\\d|1?\\d?\\d)$",
+          message: "Enter a valid IPv4 address",
+        },
+      },
+    },
+    supports: {
+      placeholder: true,
+      defaultValue: true,
+      span: true,
+    },
+  },
+  {
+    type: "cardInput",
+    label: "ATM / Card Number",
+    icon: "💳",
+    color: "#4f46e5",
+    bg: "rgba(79,70,229,0.12)",
+    group: "Special",
+    defaults: {
+      label: "Card Number",
+      placeholder: "1234 5678 9012 3456",
+      required: false,
+      validation: {
+        pattern: {
+          value: "^(\\d{4} ){2,3}\\d{4,5}$",
+          message: "Enter a valid card number",
+        },
+      },
+    },
+    supports: {
+      placeholder: true,
       span: true,
     },
   },
@@ -219,12 +538,62 @@ export const FIELD_TYPES = [
       span: true,
     },
   },
+
+  // ── Relations & Lists ─────────────────────────────────────
+  {
+    type: "reference",
+    label: "Reference",
+    icon: "↗️",
+    color: "#db2777",
+    bg: "rgba(219,39,119,0.12)",
+    group: "Relations & Lists",
+    defaults: {
+      label: "Reference",
+      placeholder: "Select linked item",
+      required: false,
+      to: "",
+    },
+    supports: {
+      placeholder: true,
+      referenceTarget: true,
+      options: true,
+      span: true,
+    },
+  },
+  {
+    type: "array",
+    label: "Array (List)",
+    icon: "🧱",
+    color: "#ca8a04",
+    bg: "rgba(202,138,4,0.12)",
+    group: "Relations & Lists",
+    defaults: {
+      label: "Items List",
+      placeholder: "Add items…",
+      required: false,
+      of: "string",
+    },
+    supports: {
+      placeholder: true,
+      defaultValue: true,
+      arrayItemType: true,
+      options: true,
+      span: true,
+    },
+  },
 ];
 
 /** Default groups ordered for palette display */
 export const DEFAULT_FIELD_TYPES = FIELD_TYPES;
 
-export const PALETTE_GROUPS = ["Text Inputs", "Selection", "Date & Time", "Special"];
+export const PALETTE_GROUPS = [
+  "Text Inputs",
+  "Selection",
+  "Date & Time",
+  "Advanced",
+  "Special",
+  "Relations & Lists",
+];
 
 /** Default item type options for `array` fields (`field.of`) */
 export const DEFAULT_ARRAY_ITEM_TYPES = [

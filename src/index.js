@@ -21,6 +21,8 @@ export { default as UniUiTagInput } from "components/tag-input";
 export { default as UniUiRating } from "components/rating";
 export { default as UniUiTextArea } from "components/text-area";
 export { default as UniUiColorPicker } from "components/color-picker";
+export { default as UniUiIpAddress } from "components/ip-address";
+export { default as UniUiCardInput } from "components/card-input";
 export { default as JSONViewer } from "components/json-viewer";
 
 // Optionally, export your config and defaults if you want users to customize

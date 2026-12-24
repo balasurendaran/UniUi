@@ -27,3 +27,7 @@
 .field-group-col__input--reference {
   width: 100%;
 }
+
+.field-group-col__input--full {
+  width: 100%;
+}

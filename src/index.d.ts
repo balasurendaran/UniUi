@@ -46,6 +46,17 @@ export interface FieldConfig {
   to?: string;
   /** Allowed item type for `array` fields. */
   of?: string;
+  min?: number;
+  max?: number;
+  step?: number;
+  range?: boolean;
+  count?: number;
+  allowHalf?: boolean;
+  format?: "rgb" | "hex" | "hsb";
+  version?: "v4" | "v6" | "both";
+  currency?: string;
+  length?: number;
+  mask?: boolean | string;
   dragger?: boolean;
   handleCustomRequest?: (file: unknown, successMessage?: string) => unknown;
   [key: string]: unknown;
@@ -350,7 +361,36 @@ export declare const UniUiSlider: ComponentType<UniUiSliderProps>;
 export declare const UniUiTagInput: ComponentType<UniUiTagInputProps>;
 export declare const UniUiRating: ComponentType<UniUiRatingProps>;
 export declare const UniUiTextArea: ComponentType<UniUiTextAreaProps>;
+export interface UniUiIpAddressProps extends UniUiBaseControlProps {
+  version?: "v4" | "v6" | "both";
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  placeholder?: string;
+  size?: "small" | "middle" | "large";
+  status?: "error" | "warning";
+  disabled?: boolean;
+  readOnly?: boolean;
+  inputClassName?: string;
+  [key: string]: unknown;
+}
+
+export interface UniUiCardInputProps extends UniUiBaseControlProps {
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  placeholder?: string;
+  size?: "small" | "middle" | "large";
+  status?: "error" | "warning";
+  disabled?: boolean;
+  readOnly?: boolean;
+  inputClassName?: string;
+  [key: string]: unknown;
+}
+
 export declare const UniUiColorPicker: ComponentType<UniUiColorPickerProps>;
+export declare const UniUiIpAddress: ComponentType<UniUiIpAddressProps>;
+export declare const UniUiCardInput: ComponentType<UniUiCardInputProps>;
 export declare const JSONViewer: ComponentType<Record<string, unknown>>;
 
 export declare const formConfig: FormConfig;

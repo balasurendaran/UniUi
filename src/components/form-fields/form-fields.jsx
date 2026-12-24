@@ -7,11 +7,44 @@ import UniUiLabel from "components/label";
 import { useRHFSectionActions } from "hooks/useRHFSectionActions";
 import UniUiPreviewValues from "components/preview-values";
 import { fieldMapper } from "components/form-fields/field-mapper";
-import { normalizeArrayValue } from "components/form-fields/form-helpers";
+import {
+  normalizeArrayValue,
+  normalizeValidationRules,
+} from "components/form-fields/form-helpers";
 import { getFieldType, resolveFieldTypes } from "components/form-builder/field-types";
 import Typography from "components/typography/typography";
 import UniUiUpload from "components/file-upload";
 import "./form-fields.css";
+
+const BUILTIN_WRAPPER_TYPES = new Set([
+  "search",
+  "currency",
+  "url",
+  "slug",
+  "ipAddress",
+  "cardInput",
+  "select",
+  "multiSelect",
+  "tagInput",
+  "checkboxGroup",
+  "radioCards",
+  "slider",
+  "rating",
+  "colorPicker",
+  "dateTimePicker",
+  "dateRange",
+  "reference",
+  "array",
+  "otP",
+  "otp",
+]);
+
+const ARRAY_VALUE_TYPES = new Set([
+  "array",
+  "tagInput",
+  "multiSelect",
+  "checkboxGroup",
+]);
 
 const FormFields = ({
   formConfig,
@@ -110,6 +143,17 @@ const FormFields = ({
                                 defaultValue,
                                 to,
                                 of,
+                                min,
+                                max,
+                                step,
+                                range,
+                                count,
+                                allowHalf,
+                                format,
+                                version,
+                                currency,
+                                length,
+                                mask,
                                 readOnly,
                                 disabled,
                                 ...field
@@ -143,10 +187,13 @@ const FormFields = ({
                                 isFallback || type === "string" ? "text" : type;
                               const isDisabled = Boolean(readOnly || disabled);
                               const resolvedDefaultValue =
-                                type === "array" && defaultValue !== undefined
+                                ARRAY_VALUE_TYPES.has(type) &&
+                                defaultValue !== undefined
                                   ? normalizeArrayValue(defaultValue)
                                   : defaultValue;
 
+                              const normalizedRules =
+                                normalizeValidationRules(validation);
                               const errorObj = getError(errors, name);
                               const isTouched = !!getError(touchedFields, name);
                               const isDirty = !!getError(dirtyFields, name);
@@ -178,7 +225,7 @@ const FormFields = ({
                                     <Controller
                                       name={name}
                                       control={control}
-                                      rules={validation}
+                                      rules={normalizedRules}
                                       defaultValue={resolvedDefaultValue}
                                       render={({
                                         field: controllerField,
@@ -195,11 +242,7 @@ const FormFields = ({
                                           });
                                         }
 
-                                        if (
-                                          type === "slug" ||
-                                          type === "reference" ||
-                                          type === "array"
-                                        ) {
+                                        if (BUILTIN_WRAPPER_TYPES.has(type)) {
                                           return (
                                             <FieldComponent
                                               name={name}
@@ -208,8 +251,24 @@ const FormFields = ({
                                               placeholder={placeholder}
                                               size={size || "small"}
                                               options={options}
+                                              mode={
+                                                type === "multiSelect"
+                                                  ? "multiple"
+                                                  : undefined
+                                              }
                                               to={to}
                                               of={of}
+                                              min={min}
+                                              max={max}
+                                              step={step}
+                                              range={range}
+                                              count={count}
+                                              allowHalf={allowHalf}
+                                              format={format}
+                                              version={version}
+                                              currency={currency}
+                                              length={length}
+                                              mask={mask}
                                               error={fieldState.error}
                                               disabled={isDisabled}
                                               readOnly={Boolean(readOnly)}

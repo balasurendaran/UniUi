@@ -125,3 +125,89 @@
 .uni-color-picker__wrap--error .ant-color-picker-trigger {
   border-color: var(--uni-error-color);
 }
+
+/* Monospace inputs (IP address, ATM card) */
+.uni-input-mono,
+.uni-input-mono input {
+  font-family: var(--fb-font-mono, 'SF Mono', 'Fira Code', 'Cascadia Code', monospace);
+  letter-spacing: 0.03em;
+}
+
+.uni-ip__badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--uni-hint-color);
+  letter-spacing: 0.04em;
+}
+
+.uni-card-input__icon {
+  color: var(--uni-hint-color);
+}
+
+.uni-card-input__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--uni-tag-bg);
+  color: var(--uni-tag-color);
+  border: 1px solid var(--uni-tag-border);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+/* Radio Card Group */
+.uni-radio-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.uni-radio-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--uni-border-color);
+  border-radius: var(--uni-radius);
+  background: var(--fb-paper-bg, #ffffff);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.uni-radio-card:hover {
+  border-color: var(--uni-tag-close);
+}
+
+.uni-radio-card--checked {
+  border-color: var(--uni-tag-color);
+  background: var(--uni-tag-bg);
+  box-shadow: 0 0 0 1px var(--uni-tag-border);
+}
+
+.uni-radio-card__content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.uni-radio-card__title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--uni-text-color);
+}
+
+.uni-radio-card__desc {
+  font-size: 12px;
+  color: var(--uni-hint-color);
+  line-height: 1.4;
+}
+
+/* Checkbox Group */
+.uni-checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
